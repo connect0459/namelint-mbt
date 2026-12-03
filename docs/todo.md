@@ -47,6 +47,8 @@ Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) ove
 - **CLI coverage exception**: `src/cmd/namelint/main.mbt` (argument wiring) and the two `IOError` branches for directory and file reads cannot be exercised without permission-denied fixtures and stay uncovered.
 - **Tuning after a trial on real Kotlin code**: `type-metadata` exempts SCREAMING_SNAKE_CASE names (decided by the name's convention, not the declaration kind, because Kotlin `const val` is a `Variable`). The abbreviation dictionary drops `res` (ambiguous) and `dir`, `env`, `doc`, `len`, `pos`, `src` (widely known); a team can add them back through `abbreviations`.
 - **Vocabulary additions**: `allowed_names` (exact, case-sensitive identifiers that no rule reports; filtered after the rules run so they still count when `acronym-case` judges consistency) and `boolean_prefixes` (extra accepted prefixes such as `use`; the built-in list is unchanged because Naming Things recommends predicate prefixes).
+- **Swift Boolean parameters**: `BooleanPrefix` has a `parameters` switch, and `default_rules(Swift)` turns it off. Parameter names are often dictated by framework signatures (for example `animated`) and the scanner does not track `override`; Boolean variables and properties are still checked.
+- **Swift `Protocol` suffix stays a warning by default**: the Swift API Design Guidelines reserve such a suffix for rare exceptions, so the rule is not relaxed for Swift. Teams that use it as a house convention silence it through `allowed_names`. Severity can already be `Warn` or `Off` per rule through `Configured`, but the CLI cannot set it until the configuration file exists.
 - **Language rule sets**: `default_rules(language)`; PHP omits `interface-suffix` because the `Interface` suffix is the PHP convention (following the language's conventions outranks the rule). Swift protocols are checked for a `Protocol` suffix by the same rule.
 
 ---
@@ -69,8 +71,6 @@ Each phase follows Red → Green → Refactor.
 - Rules do not yet see scope (for example a method name that repeats its enclosing class).
 - A configuration file for per-rule severity (and `.gitignore` handling in the directory walk).
 - Trial runs: Kotlin and Swift done once (results are kept out of the repository); PHP is next and doubles as a robustness check of the scanner on a very large codebase. The Swift run scanned several thousand files in about two seconds and every reported position matched the source.
-- `boolean-prefix` on Swift parameters: a large share of reports are parameters whose names are dictated by framework signatures (for example `animated`), and the scanner does not track `override`. Consider exempting parameters of overriding functions, or all parameters, for Swift.
-- Swift `Protocol` suffix: the `interface-suffix` rule reports it, but some Swift codebases use it as a house convention; decide whether it should be off by default for Swift or only silenced through the vocabulary.
 - `interface-suffix` reports the `I` prefix that some Kotlin projects keep during migration; today the only escape is `allowed_names`.
 - Coverage goal for later packages (scanner, rules) to be agreed before implementation.
 - Targets: resolved. The `namelint` executable is built per target with the rest, and the packages (including `internal/cli`) pass the tests on all four backends.
