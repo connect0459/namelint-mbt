@@ -1,6 +1,6 @@
 # todo - namelint
 
-Current state: **scaffold only** (no rules implemented yet).
+Current state: **Phase 1 done** (`identifier` package); no rules implemented yet.
 
 ---
 
@@ -14,6 +14,10 @@ Current state: **scaffold only** (no rules implemented yet).
 - **False positives**: every rule has a severity (`error` / `warn` / `off`) configurable per project.
 - **First vertical slice**: Kotlin.
 - **Naming**: module `connect0459/namelint`, repository `namelint-mbt`.
+- **Package layout**: one sub-package per feature under `src/` (Package by Features); the root package stays empty.
+- **Identifier**: `Identifier::new` is total (no exceptions, empty name has no words). Digit runs are independent words (`user2fa` → `user`, `2`, `fa`). Original casing is kept; lowercasing is a separate method.
+- **Convention**: `Lowercase`, `Uppercase`, `Camel`, `Pascal`, `Snake`, `ScreamingSnake`, `Mixed`. A single-case word is not forced into camel or snake.
+- **Coverage goal**: 100% line coverage for the `identifier` package.
 
 ---
 
@@ -21,7 +25,7 @@ Current state: **scaffold only** (no rules implemented yet).
 
 Each phase follows Red → Green → Refactor.
 
-- [ ] **Phase 1 — Word splitting**: `Identifier` value object, camel / snake / acronym splitting
+- [x] **Phase 1 — Word splitting**: `Identifier` value object, camel / snake / acronym splitting
 - [ ] **Phase 2 — First rule end to end**: single-letter names, with a minimal Kotlin scanner
 - [ ] **Phase 3 — Tier A rules**: abbreviations, type metadata, boolean naming, acronym case mix, `Interface` suffix
 - [ ] **Phase 4 — Swift and PHP scanners**
@@ -31,5 +35,5 @@ Each phase follows Red → Green → Refactor.
 
 ## Open
 
-- Coverage goal (to be agreed before implementation).
+- Coverage goal for later packages (scanner, rules) to be agreed before implementation.
 - Targets: native only for the CLI, pure packages on all backends?
