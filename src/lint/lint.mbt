@@ -25,7 +25,10 @@ pub fn default_rules(
     ),
     @rule.Configured::new(@rule.TypeMetadata::new(), Warn),
     @rule.Configured::new(
-      @rule.BooleanPrefix::new(extra=vocabulary.boolean_prefixes()),
+      @rule.BooleanPrefix::new(
+        extra=vocabulary.boolean_prefixes(),
+        parameters=language != Swift,
+      ),
       Warn,
     ),
     @rule.Configured::new(@rule.NegatedBoolean::new(), Warn),

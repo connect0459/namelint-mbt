@@ -14,14 +14,19 @@ let builtin_boolean_prefixes : Array[String] = [
 ///|
 pub struct BooleanPrefix {
   priv prefixes : Array[String]
+  priv parameters : Bool
 }
 
 ///|
 pub fn BooleanPrefix::new(
   prefixes~ : Array[String] = builtin_boolean_prefixes,
   extra~ : Array[String] = [],
+  parameters~ : Bool = true,
 ) -> BooleanPrefix {
-  { prefixes: (prefixes + extra).map(fn(prefix) { prefix.to_lower() }), }
+  {
+    prefixes: (prefixes + extra).map(fn(prefix) { prefix.to_lower() }),
+    parameters,
+  }
 }
 
 ///|
@@ -32,7 +37,8 @@ pub impl Rule for BooleanPrefix with fn id(_) {
 ///|
 pub impl Rule for BooleanPrefix with fn check(self, declaration) {
   match declaration.kind() {
-    Variable | Parameter => ()
+    Variable => ()
+    Parameter if self.parameters => ()
     _ => return None
   }
   if !is_boolean_type(declaration.type_annotation()) {

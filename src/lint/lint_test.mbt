@@ -220,3 +220,16 @@ test "allowed names still count when consistency is judged" {
     "4:7 acronym-case XMLReader",
   ])
 }
+
+///|
+test "Swift parameters are exempt from the Boolean prefix rule but other languages are not" {
+  assert_eq(
+    report(
+      @lint.lint_swift("func show(animated: Bool) {}\nvar enabled: Bool = true"),
+    ),
+    ["2:5 boolean-prefix enabled"],
+  )
+  assert_eq(report(@lint.lint_kotlin("fun show(animated: Boolean) {}")), [
+    "1:10 boolean-prefix animated",
+  ])
+}

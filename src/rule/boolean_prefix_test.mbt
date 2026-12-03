@@ -72,3 +72,17 @@ test "extra prefixes extend the built-in ones" {
     ],
   )
 }
+
+///|
+test "parameters can be exempted while variables are still checked" {
+  let rule = @rule.BooleanPrefix::new(parameters=false)
+  assert_eq(
+    violations(rule, [
+      declaration_named("animated", kind=Parameter, type_annotation="Boolean"),
+      declaration_named("animated", type_annotation="Boolean"),
+    ]),
+    [
+      "animated: Boolean name should start with one of is, has, can, should, was, will, does, did, are, have",
+    ],
+  )
+}
