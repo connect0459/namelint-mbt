@@ -13,6 +13,8 @@ pub struct Options {
   priv vocabulary_path : String?
   priv excludes : Array[String]
   priv no_gitignore : Bool
+  priv no_global_gitignore : Bool
+  priv verbose : Bool
 }
 
 ///|
@@ -43,6 +45,16 @@ pub fn Options::excludes(self : Options) -> Array[String] {
 ///|
 pub fn Options::no_gitignore(self : Options) -> Bool {
   self.no_gitignore
+}
+
+///|
+pub fn Options::no_global_gitignore(self : Options) -> Bool {
+  self.no_global_gitignore
+}
+
+///|
+pub fn Options::verbose(self : Options) -> Bool {
+  self.verbose
 }
 
 ///|
@@ -81,6 +93,8 @@ fn parse_command(args : Array[String]) -> Command raise CliError {
   let mut vocabulary_path : String? = None
   let mut flags_done = false
   let mut no_gitignore = false
+  let mut no_global_gitignore = false
+  let mut verbose = false
   let mut i = 1
   fn value_of(
     name : String,
@@ -112,6 +126,10 @@ fn parse_command(args : Array[String]) -> Command raise CliError {
       format = Some(parse_format(value))
     } else if arg == "--no-gitignore" {
       no_gitignore = true
+    } else if arg == "--no-global-gitignore" {
+      no_global_gitignore = true
+    } else if arg == "-v" || arg == "--verbose" {
+      verbose = true
     } else if arg == "--config" || arg.has_prefix("--config=") {
       let (value, next) = value_of("--config", arg, i)
       i = next
@@ -131,5 +149,14 @@ fn parse_command(args : Array[String]) -> Command raise CliError {
   if paths.is_empty() {
     raise CliError("No paths given")
   }
-  Run({ paths, format, config_path, vocabulary_path, excludes, no_gitignore, })
+  Run({
+    paths,
+    format,
+    config_path,
+    vocabulary_path,
+    excludes,
+    no_gitignore,
+    no_global_gitignore,
+    verbose,
+  })
 }

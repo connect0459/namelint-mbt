@@ -104,3 +104,27 @@ test "severity names are lowercase words" {
   assert_eq(@cli.severity_name(Warn), "warn")
   assert_eq(@cli.severity_name(Off), "off")
 }
+
+///|
+test "ignore files are listed only when they are supplied" {
+  let listed = @cli.format_text(sample(), [], ignore_files=[
+    "/home/u/.config/git/ignore",
+  ])
+  assert_eq(
+    listed.contains("namelint: ignore file: /home/u/.config/git/ignore\n"),
+    true,
+  )
+  assert_eq(@cli.format_text(sample(), []).contains("ignore file"), false)
+  assert_eq(
+    @cli.format_text([], [], ignore_files=["a"]),
+    "namelint: ignore file: a\nNo diagnostics",
+  )
+  let root = object_of(
+    @json.parse(@cli.format_json(sample(), [], ignore_files=["a", "b"])),
+  )
+  assert_eq(array_of(root["ignore_files"]).map(fn(item) { string_of(item) }), [
+    "a", "b",
+  ])
+  let plain = object_of(@json.parse(@cli.format_json(sample(), [])))
+  assert_eq(plain.contains("ignore_files"), false)
+}

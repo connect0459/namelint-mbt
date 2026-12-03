@@ -27,6 +27,7 @@ pub fn is_excluded(name : String, excludes : Array[String]) -> Bool {
 pub struct Collected {
   sources : Array[(String, String)]
   errors : Array[String]
+  ignore_files : Array[String]
 }
 
 ///|
@@ -84,44 +85,90 @@ fn parent_of(path : String) -> String? {
 }
 
 ///|
-fn load_rules(directory : String) -> @gitignore.Rules? {
-  let file = join(directory, ".gitignore")
+fn read_ignore_file(file : String, collected : Collected) -> @gitignore.Rules? {
   if !@fs.path_exists(file) {
     return None
   }
   let text = @fs.read_file_to_string(file) catch { _ => return None }
+  if !collected.ignore_files.contains(file) {
+    collected.ignore_files.push(file)
+  }
   Some(@gitignore.Rules::parse(text))
 }
 
 ///|
-fn inherited_rules(start : String) -> Array[(String, @gitignore.Rules)] {
-  let chain : Array[String] = []
-  let mut current : String? = parent_of(start)
-  let mut root : String? = None
-  if @fs.path_exists(join(start, ".git")) {
-    return []
+fn load_rules(location : String, collected : Collected) -> @gitignore.Rules? {
+  read_ignore_file(join(location, ".gitignore"), collected)
+}
+
+///|
+fn global_ignore_file() -> String? {
+  match @env.get_env_var("XDG_CONFIG_HOME") {
+    Some(directory) if !directory.is_empty() =>
+      Some(join(directory, "git/ignore"))
+    _ =>
+      match @env.get_env_var("HOME") {
+        Some(home) if !home.is_empty() => Some(join(home, ".config/git/ignore"))
+        _ => None
+      }
   }
+}
+
+///|
+fn repository_root(start : String) -> (String?, Array[String]) {
+  let chain : Array[String] = []
+  let mut current : String? = Some(start)
   while true {
     match current {
       Some(directory) => {
-        chain.push(directory)
         if @fs.path_exists(join(directory, ".git")) {
-          root = Some(directory)
-          break
+          return (Some(directory), chain)
         }
+        chain.push(directory)
         current = parent_of(directory)
       }
       None => break
     }
   }
+  (None, chain)
+}
+
+///|
+fn inherited_rules(
+  start : String,
+  global : Bool,
+  collected : Collected,
+) -> Array[(String, @gitignore.Rules)] {
   let result : Array[(String, @gitignore.Rules)] = []
-  if root is None {
-    return result
+  let (root, below) = repository_root(start)
+  let repository = match root {
+    Some(directory) => directory
+    None => return result
   }
-  let mut index = chain.length() - 1
-  while index >= 0 {
-    match load_rules(chain[index]) {
-      Some(rules) => result.push((chain[index], rules))
+  if global {
+    match global_ignore_file() {
+      Some(file) =>
+        match read_ignore_file(file, collected) {
+          Some(rules) => result.push((repository, rules))
+          None => ()
+        }
+      None => ()
+    }
+    match read_ignore_file(join(repository, ".git/info/exclude"), collected) {
+      Some(rules) => result.push((repository, rules))
+      None => ()
+    }
+  }
+  if repository != start {
+    match load_rules(repository, collected) {
+      Some(rules) => result.push((repository, rules))
+      None => ()
+    }
+  }
+  let mut index = below.length() - 1
+  while index >= 1 {
+    match load_rules(below[index], collected) {
+      Some(rules) => result.push((below[index], rules))
       None => ()
     }
     index -= 1
@@ -168,7 +215,7 @@ fn visit(
     sorted.sort_by(fn(a, b) { a.lexical_compare(b) })
     let pushed = match ignores {
       Some(stack) =>
-        match load_rules(path) {
+        match load_rules(location, collected) {
           Some(rules) => {
             stack.rules.push((location, rules))
             true
@@ -217,12 +264,13 @@ pub fn collect_sources(
   paths : Array[String],
   excludes : Array[String],
   gitignore~ : Bool = true,
+  global_gitignore~ : Bool = true,
 ) -> Collected {
-  let collected : Collected = { sources: [], errors: [], }
+  let collected : Collected = { sources: [], errors: [], ignore_files: [], }
   for path in paths {
     let location = absolute(path).unwrap_or(path)
     let ignores = if gitignore {
-      Some({ rules: inherited_rules(location), })
+      Some({ rules: inherited_rules(location, global_gitignore, collected), })
     } else {
       None
     }

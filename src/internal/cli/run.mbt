@@ -4,7 +4,8 @@ let usage : String =
   #|
   #|Lints identifier names in Kotlin (.kt), Swift (.swift) and PHP (.php) files.
   #|Directories are searched recursively; hidden directories, vendor, build, Pods,
-  #|node_modules, DerivedData and anything matched by .gitignore are skipped.
+  #|node_modules, DerivedData and anything matched by .gitignore (including the
+  #|global ignore file and .git/info/exclude) are skipped.
   #|
   #|Options:
   #|  --config <file>        JSON configuration (default: ./namelint.json if present)
@@ -13,6 +14,8 @@ let usage : String =
   #|                         (overrides the configuration's vocabulary)
   #|  --exclude <name>       Skip directories with this name (repeatable)
   #|  --no-gitignore         Do not skip files matched by .gitignore files
+  #|  --no-global-gitignore  Ignore the global git ignore file and .git/info/exclude
+  #|  -v, --verbose          List the ignore files that were read
   #|  -h, --help             Show this help
   #|
   #|Exit codes: 0 no errors, 1 error diagnostics, 2 usage or read failure.
@@ -140,6 +143,8 @@ pub fn run_to(args : Array[String], out : (String) -> Unit) -> Int32 {
     options.paths,
     config.exclude() + options.excludes,
     gitignore=!options.no_gitignore && config.gitignore().unwrap_or(true),
+    global_gitignore=!options.no_global_gitignore &&
+      config.global_gitignore().unwrap_or(true),
   )
   let (rules, base) = test_rules(config, config_path)
   let sources = collected.sources.map(fn(entry) {
@@ -153,8 +158,26 @@ pub fn run_to(args : Array[String], out : (String) -> Unit) -> Int32 {
     severities=config.severities(),
   )
   match resolve_format(options, config) {
-    Text => out(format_text(diagnostics, collected.errors))
-    Json => out(format_json(diagnostics, collected.errors))
+    Text =>
+      out(
+        format_text(
+          diagnostics,
+          collected.errors,
+          ignore_files=if options.verbose { collected.ignore_files } else { [] },
+        ),
+      )
+    Json =>
+      out(
+        format_json(
+          diagnostics,
+          collected.errors,
+          ignore_files?=if options.verbose {
+            Some(collected.ignore_files)
+          } else {
+            None
+          },
+        ),
+      )
   }
   exit_code(diagnostics, collected.errors)
 }

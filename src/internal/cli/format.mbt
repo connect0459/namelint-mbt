@@ -16,6 +16,7 @@ pub fn count_errors(diagnostics : Array[@rule.Diagnostic]) -> Int32 {
 pub fn format_text(
   diagnostics : Array[@rule.Diagnostic],
   errors : Array[String],
+  ignore_files~ : Array[String] = [],
 ) -> String {
   let lines : Array[String] = []
   for d in diagnostics {
@@ -25,6 +26,9 @@ pub fn format_text(
   }
   for error in errors {
     lines.push("namelint: \{error}")
+  }
+  for file in ignore_files {
+    lines.push("namelint: ignore file: \{file}")
   }
   if diagnostics.is_empty() {
     lines.push("No diagnostics")
@@ -42,6 +46,7 @@ pub fn format_text(
 pub fn format_json(
   diagnostics : Array[@rule.Diagnostic],
   errors : Array[String],
+  ignore_files? : Array[String],
 ) -> String {
   let items = diagnostics.map(fn(d) {
     Json::object({
@@ -55,7 +60,7 @@ pub fn format_json(
     })
   })
   let error_count = count_errors(diagnostics)
-  Json::object({
+  let root : Map[String, Json] = {
     "diagnostics": Json::array(items),
     "summary": Json::object({
       "total": Json::number(diagnostics.length().to_double()),
@@ -63,5 +68,13 @@ pub fn format_json(
       "warnings": Json::number((diagnostics.length() - error_count).to_double()),
     }),
     "errors": Json::array(errors.map(fn(e) { Json::string(e) })),
-  }).stringify(indent=2)
+  }
+  match ignore_files {
+    Some(files) =>
+      root["ignore_files"] = Json::array(
+        files.map(fn(file) { Json::string(file) }),
+      )
+    None => ()
+  }
+  Json::object(root).stringify(indent=2)
 }

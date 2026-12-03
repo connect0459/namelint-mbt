@@ -8,6 +8,7 @@ pub struct Config {
   priv format : String?
   priv exclude : Array[String]
   priv gitignore : Bool?
+  priv global_gitignore : Bool?
   priv tests : Array[String]
   priv vocabulary_path : String?
   priv vocabulary : @vocabulary.Vocabulary?
@@ -20,6 +21,7 @@ pub fn Config::empty() -> Config {
     format: None,
     exclude: [],
     gitignore: None,
+    global_gitignore: None,
     tests: [],
     vocabulary_path: None,
     vocabulary: None,
@@ -40,6 +42,11 @@ pub fn Config::exclude(self : Config) -> Array[String] {
 ///|
 pub fn Config::gitignore(self : Config) -> Bool? {
   self.gitignore
+}
+
+///|
+pub fn Config::global_gitignore(self : Config) -> Bool? {
+  self.global_gitignore
 }
 
 ///|
@@ -155,6 +162,7 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
   let mut format : String? = None
   let mut exclude : Array[String] = []
   let mut gitignore : Bool? = None
+  let mut global_gitignore : Bool? = None
   let mut tests : Array[String] = []
   let mut vocabulary_path : String? = None
   let mut vocabulary : @vocabulary.Vocabulary? = None
@@ -180,6 +188,12 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
         }
         tests = patterns
       }
+      "globalGitignore" =>
+        match value {
+          True => global_gitignore = Some(true)
+          False => global_gitignore = Some(false)
+          _ => raise Invalid("`globalGitignore` must be true or false")
+        }
       "gitignore" =>
         match value {
           True => gitignore = Some(true)
@@ -207,6 +221,7 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
     format,
     exclude,
     gitignore,
+    global_gitignore,
     tests,
     vocabulary_path,
     vocabulary,

@@ -70,7 +70,7 @@ import {
 
 ### Command line
 
-Pass files or directories. Directories are searched recursively for `.kt`, `.swift`, and `.php` files; hidden directories, `vendor`, `build`, `Pods`, `node_modules`, `DerivedData`, and anything matched by a `.gitignore` are skipped (explicitly named files are always read).
+Pass files or directories. Directories are searched recursively for `.kt`, `.swift`, and `.php` files; hidden directories, `vendor`, `build`, `Pods`, `node_modules`, `DerivedData`, and anything matched by a `.gitignore`, the global git ignore file, or `.git/info/exclude` are skipped (explicitly named files are always read).
 
 ```sh
 namelint src
@@ -90,7 +90,9 @@ Found 4 diagnostics (1 errors, 3 warnings)
 | `--format <text\|json>` | Output format; `json` prints one document with `diagnostics`, `summary`, and `errors` |
 | `--vocabulary <file>` | Vocabulary file; replaces the configured vocabulary |
 | `--exclude <name>` | Skip directories with this name (repeatable) |
-| `--no-gitignore` | Do not skip files matched by `.gitignore` files |
+| `--no-gitignore` | Do not skip files matched by any git ignore file |
+| `--no-global-gitignore` | Ignore only the global git ignore file and `.git/info/exclude`; use it in CI so results do not depend on a developer's machine |
+| `-v`, `--verbose` | List the ignore files that were read (`ignore_files` in JSON) |
 
 The exit code is `1` when an `error` diagnostic is reported, `2` for a usage error or an unreadable path, and `0` otherwise. Every rule is a `warn` by default, so a plain run exits `0` until you raise a severity.
 
@@ -103,6 +105,7 @@ The exit code is `1` when an `error` diagnostic is reported, `2` for a usage err
   "format": "text",
   "exclude": ["generated"],
   "gitignore": true,
+  "globalGitignore": true,
   "tests": ["**/spec/**", "!legacy/tests/**"],
   "rules": { "abbreviation": "error", "interface-suffix": "off" },
   "languages": { "swift": { "rules": { "interface-suffix": "warn" } } },
@@ -174,7 +177,7 @@ Severities are set with `@lint.Severities::new(global=…, by_language=…)`; to
 
 - Identifiers come from scanners, not parsers: closure parameters, `for` / `catch` bindings, and PHP local variables are not collected.
 - Type-aware rules (`boolean-prefix`, `negated-boolean`) only see explicit type annotations.
-- `.gitignore` handling covers the files from the repository root down to the scanned path and those found while walking; `.git/info/exclude` and the global ignore file are not read.
+- Git ignore handling covers the `.gitignore` files from the repository root down to the scanned path and those found while walking, plus the global ignore file at its default location and `.git/info/exclude`; `core.excludesFile` in `~/.gitconfig` is not interpreted.
 
 ## Documentation
 

@@ -20,6 +20,8 @@ test "paths are collected with defaults for the other options" {
   assert_eq(options.vocabulary_path(), None)
   assert_eq(options.excludes(), [])
   assert_eq(options.no_gitignore(), false)
+  assert_eq(options.no_global_gitignore(), false)
+  assert_eq(options.verbose(), false)
 }
 
 ///|
@@ -79,4 +81,12 @@ test "invalid invocations are rejected with a reason" {
 ///|
 test "gitignore handling can be switched off" {
   assert_eq(options_of(["--no-gitignore", "src"]).no_gitignore(), true)
+}
+
+///|
+test "global ignore files can be switched off and logging switched on" {
+  let options = options_of(["--no-global-gitignore", "--verbose", "src"])
+  assert_eq(options.no_global_gitignore(), true)
+  assert_eq(options.verbose(), true)
+  assert_eq(options_of(["-v", "src"]).verbose(), true)
 }

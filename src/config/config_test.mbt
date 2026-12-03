@@ -188,3 +188,20 @@ test "test path patterns must be non-empty single-line strings" {
     "`tests` must be an array of non-empty patterns",
   )
 }
+
+///|
+test "global ignore handling can be configured" {
+  assert_eq(@config.Config::parse("{}").global_gitignore(), None)
+  assert_eq(
+    @config.Config::parse("{\"globalGitignore\": false}").global_gitignore(),
+    Some(false),
+  )
+  assert_eq(
+    @config.Config::parse("{\"globalGitignore\": true}").global_gitignore(),
+    Some(true),
+  )
+  assert_eq(
+    error_of("{\"globalGitignore\": 1}"),
+    "`globalGitignore` must be true or false",
+  )
+}

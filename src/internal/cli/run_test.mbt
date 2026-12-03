@@ -304,3 +304,48 @@ test "configured test patterns relax parameter rules in a run" {
   assert_eq(with_tests, "No diagnostics")
   remove_all(root)
 }
+
+///|
+test "the global ignore file is applied by default, logged with --verbose and switchable off" {
+  let root = git_fixture()
+  let global = global_fixture("Main.kt\n")
+  let (_, quiet) = run_captured([root + "/src"])
+  assert_eq(quiet.contains("ignore file"), false)
+  assert_eq(quiet.contains("Main.kt"), false)
+  let (_, verbose) = run_captured(["--verbose", root + "/src"])
+  assert_eq(
+    verbose.contains(
+      "namelint: ignore file: " + @cli.absolute_path(global) + "/git/ignore",
+    ),
+    true,
+  )
+  assert_eq(
+    verbose.contains(
+      "namelint: ignore file: " + @cli.absolute_path(root) + "/src/.gitignore",
+    ),
+    true,
+  )
+  let (_, off) = run_captured([
+    "--no-global-gitignore",
+    "--verbose",
+    root + "/src",
+  ])
+  assert_eq(off.contains("/git/ignore"), false)
+  assert_eq(off.contains("Main.kt"), true)
+  write(root + "/namelint.json", "{\"globalGitignore\": false}")
+  let (_, configured) = run_captured([
+    "--config",
+    root + "/namelint.json",
+    root + "/src",
+  ])
+  assert_eq(configured.contains("Main.kt"), true)
+  let (_, none) = run_captured(["--no-gitignore", "--verbose", root + "/src"])
+  assert_eq(none.contains("ignore file"), false)
+  let (_, json) = run_captured(["--verbose", "--format=json", root + "/src"])
+  assert_eq(
+    array_of(object_of(@json.parse(json))["ignore_files"]).length() > 0,
+    true,
+  )
+  remove_all(root)
+  remove_all(global)
+}

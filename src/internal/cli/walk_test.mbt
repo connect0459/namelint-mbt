@@ -21,7 +21,13 @@ test "hidden directories and common dependency or build directories are excluded
 }
 
 ///|
+fn hermetic_environment() -> Unit {
+  @env.set_env_var("XDG_CONFIG_HOME", "/nonexistent/namelint-xdg")
+}
+
+///|
 fn fixture() -> String {
+  hermetic_environment()
   let root = "namelint_cli_fixture"
   if @fs.path_exists(root) {
     remove_all(root)
@@ -127,6 +133,7 @@ test "a trailing slash on a directory does not double the separator" {
 
 ///|
 fn git_fixture() -> String {
+  hermetic_environment()
   let root = "namelint_cli_git_fixture"
   if @fs.path_exists(root) {
     remove_all(root)
@@ -247,5 +254,176 @@ test "paths with dot segments are normalized before gitignore files are located"
   assert_eq(names_of(collected, root), [
     "src/./nested/../../src/Ignored.tmp.kt", "src/./nested/../../src/Main.kt", "src/./nested/../../src/only_root.kt",
   ])
+  remove_all(root)
+}
+
+///|
+fn global_fixture(content : String) -> String {
+  let directory = "namelint_cli_xdg_fixture"
+  if @fs.path_exists(directory) {
+    remove_all(directory)
+  }
+  @fs.create_dir(directory) catch {
+    _ => abort("cannot create fixture")
+  }
+  @fs.create_dir(directory + "/git") catch {
+    _ => abort("cannot create fixture")
+  }
+  write(directory + "/git/ignore", content)
+  @env.set_env_var("XDG_CONFIG_HOME", @cli.absolute_path(directory))
+  directory
+}
+
+///|
+test "the global ignore file applies inside a repository and has the lowest precedence" {
+  let root = git_fixture()
+  let global = global_fixture("Main.kt\nOther.tmp.kt\n")
+  write(root + "/src/.gitignore", "Local.kt\n!Ignored.tmp.kt\n!Main.kt\n")
+  let collected = @cli.collect_sources([root], [])
+  assert_eq(names_of(collected, root), [
+    "src/Ignored.tmp.kt", "src/Main.kt", "src/only_root.kt",
+  ])
+  let without = @cli.collect_sources([root], [], global_gitignore=false)
+  assert_eq(names_of(without, root), [
+    "src/Ignored.tmp.kt", "src/Main.kt", "src/only_root.kt",
+  ])
+  write(root + "/src/.gitignore", "Local.kt\n")
+  let hidden = @cli.collect_sources([root], [])
+  assert_eq(names_of(hidden, root), ["src/only_root.kt"])
+  let shown = @cli.collect_sources([root], [], global_gitignore=false)
+  assert_eq(names_of(shown, root), ["src/Main.kt", "src/only_root.kt"])
+  remove_all(root)
+  remove_all(global)
+}
+
+///|
+test "info/exclude of the repository is read like the global file" {
+  let root = git_fixture()
+  @fs.create_dir(root + "/.git/info") catch {
+    _ => abort("cannot create fixture")
+  }
+  write(root + "/.git/info/exclude", "Main.kt\n")
+  let collected = @cli.collect_sources([root + "/src"], [])
+  assert_eq(names_of(collected, root), [
+    "src/Ignored.tmp.kt", "src/only_root.kt",
+  ])
+  let off = @cli.collect_sources([root + "/src"], [], global_gitignore=false)
+  assert_eq(names_of(off, root), [
+    "src/Ignored.tmp.kt", "src/Main.kt", "src/only_root.kt",
+  ])
+  remove_all(root)
+}
+
+///|
+test "the home directory is used when XDG_CONFIG_HOME is not set" {
+  let root = git_fixture()
+  let home = "namelint_cli_home_fixture"
+  if @fs.path_exists(home) {
+    remove_all(home)
+  }
+  for directory in [home, home + "/.config", home + "/.config/git"] {
+    @fs.create_dir(directory) catch {
+      _ => abort("cannot create fixture")
+    }
+  }
+  write(home + "/.config/git/ignore", "Main.kt\n")
+  let previous_home = @env.get_env_var("HOME")
+  @env.unset_env_var("XDG_CONFIG_HOME")
+  @env.set_env_var("HOME", @cli.absolute_path(home))
+  let collected = @cli.collect_sources([root], [])
+  match previous_home {
+    Some(value) => @env.set_env_var("HOME", value)
+    None => @env.unset_env_var("HOME")
+  }
+  assert_eq(names_of(collected, root), [
+    "src/Ignored.tmp.kt", "src/only_root.kt",
+  ])
+  remove_all(root)
+  remove_all(home)
+}
+
+///|
+test "ignore files that were read are listed in reading order without duplicates" {
+  let root = git_fixture()
+  let global = global_fixture("*.never\n")
+  @fs.create_dir(root + "/.git/info") catch {
+    _ => abort("cannot create fixture")
+  }
+  write(root + "/.git/info/exclude", "*.never\n")
+  let collected = @cli.collect_sources([root, root + "/src"], [])
+  let base = @cli.absolute_path(root)
+  assert_eq(collected.ignore_files, [
+    @cli.absolute_path(global) + "/git/ignore",
+    base + "/.git/info/exclude",
+    base + "/.gitignore",
+    base + "/src/.gitignore",
+    base + "/src/nested/.gitignore",
+  ])
+  remove_all(root)
+  remove_all(global)
+}
+
+///|
+test "no global ignore file is read outside a repository or when none exists" {
+  let root = git_fixture()
+  let global = global_fixture("Main.kt\n")
+  let outside = "/tmp/namelint_global_no_repo_fixture"
+  if @fs.path_exists(outside) {
+    remove_all(outside)
+  }
+  for directory in [outside, outside + "/src"] {
+    @fs.create_dir(directory) catch {
+      _ => abort("cannot create fixture")
+    }
+  }
+  write(outside + "/src/Main.kt", "val x = 1\n")
+  let collected = @cli.collect_sources([outside + "/src"], [])
+  assert_eq(collected.sources.length(), 1)
+  assert_eq(collected.ignore_files, [])
+  remove_all(outside)
+  remove_all(root)
+  remove_all(global)
+}
+
+///|
+test "gitignore files of intermediate ancestors apply even when the repository root has none" {
+  hermetic_environment()
+  let root = "namelint_cli_ancestor_fixture"
+  if @fs.path_exists(root) {
+    remove_all(root)
+  }
+  for
+    directory in [
+      root,
+      root + "/.git",
+      root + "/src",
+      root + "/src/sub",
+      root + "/src/sub/deep",
+    ] {
+    @fs.create_dir(directory) catch {
+      _ => abort("cannot create fixture")
+    }
+  }
+  write(root + "/src/.gitignore", "D.kt\n")
+  write(root + "/src/sub/deep/D.kt", "val d = 1\n")
+  write(root + "/src/sub/deep/E.kt", "val e = 1\n")
+  let collected = @cli.collect_sources([root + "/src/sub/deep"], [])
+  assert_eq(collected.sources.map(fn(s) { s.0 }), [root + "/src/sub/deep/E.kt"])
+  remove_all(root)
+}
+
+///|
+test "no global ignore file is read when neither XDG_CONFIG_HOME nor HOME is set" {
+  let root = git_fixture()
+  let previous_home = @env.get_env_var("HOME")
+  @env.unset_env_var("XDG_CONFIG_HOME")
+  @env.unset_env_var("HOME")
+  let collected = @cli.collect_sources([root], [])
+  match previous_home {
+    Some(value) => @env.set_env_var("HOME", value)
+    None => ()
+  }
+  hermetic_environment()
+  assert_eq(collected.ignore_files.length(), 3)
   remove_all(root)
 }
