@@ -103,3 +103,10 @@ test "matching is case sensitive" {
 test "an empty rule set matches nothing" {
   assert_eq(verdict("", "a"), NoMatch)
 }
+
+///|
+test "degenerate patterns and empty paths match nothing" {
+  assert_eq(verdict("//", "a"), NoMatch)
+  assert_eq(verdict("*", ""), NoMatch)
+  assert_eq(verdict("*", "/"), NoMatch)
+}
