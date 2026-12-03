@@ -233,3 +233,44 @@ test "Swift parameters are exempt from the Boolean prefix rule but other languag
     "1:10 boolean-prefix animated",
   ])
 }
+
+///|
+test "test directories and test files are recognized by their path" {
+  for
+    path in [
+      "app/src/test/kotlin/Foo.kt", "app/src/androidTest/Foo.kt", "tests/Unit/Foo.php",
+      "Tests/FooTests/Foo.swift", "Pkg/SwiftPMTests/Foo.swift", "src/FooTest.php",
+      "Sources/FooTests.swift", "a/Test/Foo.php", "a/tests/Foo.php",
+    ] {
+    assert_eq(@lint.is_test_path(path), true)
+  }
+  for
+    path in [
+      "app/src/main/kotlin/Foo.kt", "src/AbTest/Foo.php", "src/Latest.kt", "src/Contest.php",
+      "Foo.kt", "", "src/Attestation/Foo.php",
+    ] {
+    assert_eq(@lint.is_test_path(path), false)
+  }
+}
+
+///|
+test "Boolean and single-letter parameters are tolerated in test code only" {
+  let source = "fun check(expected: Boolean, a: Int) {}"
+  let sources = [
+    @lint.Source::new("src/main/Check.kt", Kotlin, source),
+    @lint.Source::new("src/test/CheckTest.kt", Kotlin, source),
+  ]
+  assert_eq(located(@lint.lint_sources(sources)), [
+    "src/main/Check.kt:1:11 boolean-prefix expected", "src/main/Check.kt:1:30 single-letter-name a",
+  ])
+}
+
+///|
+test "test code keeps the rules that were not relaxed" {
+  let sources = [
+    @lint.Source::new("src/test/MsgTest.kt", Kotlin, "val msg = 1\nval x = 2"),
+  ]
+  assert_eq(located(@lint.lint_sources(sources)), [
+    "src/test/MsgTest.kt:1:5 abbreviation msg", "src/test/MsgTest.kt:2:5 single-letter-name x",
+  ])
+}

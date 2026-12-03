@@ -15,11 +15,11 @@ Rule abstraction and diagnostics.
 
 | Rule id | Type | Reports |
 | :--- | :--- | :--- |
-| `single-letter-name` | `SingleLetterName` | One-letter names (`allowed` list; `_` is never reported) |
+| `single-letter-name` | `SingleLetterName` | One-letter names (`allowed` list; `_` is never reported; `test_parameters=false` skips parameters in test code) |
 | `abbreviation` | `Abbreviation` | Dictionary abbreviations such as `msg` (`extra` entries extend the dictionary, `allowed` words are never reported) |
 | `type-metadata` | `TypeMetadata` | Variables and parameters ending in a type word such as `userList`; SCREAMING_SNAKE_CASE constants are exempt |
 | `interface-suffix` | `InterfaceSuffix` | Interfaces named `FooInterface` or `IFoo` |
-| `boolean-prefix` | `BooleanPrefix` | Boolean variables and parameters without `is` / `has` / `can` ... (`extra` adds prefixes, `parameters=false` skips parameters) |
+| `boolean-prefix` | `BooleanPrefix` | Boolean variables and parameters without `is` / `has` / `can` ... (`extra` adds prefixes, `parameters=false` skips parameters, `test_parameters=false` skips parameters in test code) |
 | `negated-boolean` | `NegatedBoolean` | Boolean names containing `not`, `invalid`, `disable` ... |
 | `acronym-case` | `AcronymCase` | Acronyms written `XML` in some declarations and `Xml` in others (`extra` adds acronyms) |
 | `synonym` | `Synonym` | Alias words of a vocabulary synonym group; names the canonical word |

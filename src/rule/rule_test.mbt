@@ -156,3 +156,21 @@ test "diagnostics at the same position keep the order of the rules" {
     "abbreviation", "single-letter-name",
   ])
 }
+
+///|
+test "single-letter parameters in test code can be exempted" {
+  let rule = @rule.SingleLetterName::new(test_parameters=false)
+  let in_test = fn(name : String, kind : @declaration.Kind) {
+    declaration_named(name, kind~).with_test(true)
+  }
+  assert_eq(
+    violations(rule, [
+      in_test("a", Parameter),
+      in_test("b", Variable),
+      declaration_named("c", kind=Parameter),
+    ]),
+    [
+      "b: Single-letter name `b` does not say what it represents", "c: Single-letter name `c` does not say what it represents",
+    ],
+  )
+}

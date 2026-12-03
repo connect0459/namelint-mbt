@@ -15,7 +15,10 @@ pub fn default_rules(
     .synonyms()
     .map(fn(group) { (group.canonical(), group.aliases()) })
   let rules = [
-    @rule.Configured::new(@rule.SingleLetterName::new(), Warn),
+    @rule.Configured::new(
+      @rule.SingleLetterName::new(test_parameters=false),
+      Warn,
+    ),
     @rule.Configured::new(
       @rule.Abbreviation::new(
         extra=vocabulary.abbreviations(),
@@ -28,6 +31,7 @@ pub fn default_rules(
       @rule.BooleanPrefix::new(
         extra=vocabulary.boolean_prefixes(),
         parameters=language != Swift,
+        test_parameters=false,
       ),
       Warn,
     ),
@@ -62,14 +66,16 @@ fn scan(
 ///|
 fn lint(
   language : Language,
-  sources : Array[(String, String)],
+  sources : Array[Source],
   vocabulary : @vocabulary.Vocabulary,
   rules : Array[@rule.Configured]?,
 ) -> Array[@rule.Diagnostic] {
   let declarations : Array[@declaration.Declaration] = []
   for source in sources {
-    for declaration in scan(language, source.1) {
-      declarations.push(declaration.with_file(source.0))
+    for declaration in scan(language, source.text) {
+      declarations.push(
+        declaration.with_file(source.path).with_test(source.in_test),
+      )
     }
   }
   let configured = match rules {
@@ -88,7 +94,7 @@ pub fn lint_kotlin(
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
-  lint(Kotlin, [("", source)], vocabulary, rules)
+  lint(Kotlin, [Source::new("", Kotlin, source)], vocabulary, rules)
 }
 
 ///|
@@ -97,7 +103,7 @@ pub fn lint_swift(
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
-  lint(Swift, [("", source)], vocabulary, rules)
+  lint(Swift, [Source::new("", Swift, source)], vocabulary, rules)
 }
 
 ///|
@@ -106,7 +112,7 @@ pub fn lint_php(
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
-  lint(Php, [("", source)], vocabulary, rules)
+  lint(Php, [Source::new("", Php, source)], vocabulary, rules)
 }
 
 ///|
@@ -114,11 +120,39 @@ pub struct Source {
   priv path : String
   priv language : Language
   priv text : String
+  priv in_test : Bool
 }
 
 ///|
 pub fn Source::new(path : String, language : Language, text : String) -> Source {
-  { path, language, text, }
+  { path, language, text, in_test: is_test_path(path), }
+}
+
+///|
+pub fn is_test_path(path : String) -> Bool {
+  let segments = path
+    .split("/")
+    .map(fn(segment) { segment.to_owned() })
+    .collect()
+  let file = segments[segments.length() - 1]
+  let directories = segments[:segments.length() - 1]
+  let in_test_directory = directories
+    .iter()
+    .any(fn(name) {
+      name == "test" ||
+      name == "tests" ||
+      name == "Test" ||
+      name == "Tests" ||
+      name == "androidTest" ||
+      (name.has_suffix("Tests") && name.length() > 5)
+    })
+  let stem = match file.rev_find(".") {
+    Some(index) => file[:index].to_owned()
+    None => file
+  }
+  in_test_directory ||
+  (stem.has_suffix("Test") && stem.length() > 4) ||
+  (stem.has_suffix("Tests") && stem.length() > 5)
 }
 
 ///|
@@ -129,9 +163,7 @@ pub fn lint_sources(
 ) -> Array[@rule.Diagnostic] {
   let diagnostics : Array[@rule.Diagnostic] = []
   for language in [Kotlin, Swift, Php] {
-    let of_language = sources
-      .filter(fn(source) { source.language == language })
-      .map(fn(source) { (source.path, source.text) })
+    let of_language = sources.filter(fn(source) { source.language == language })
     if !of_language.is_empty() {
       diagnostics.append(lint(language, of_language, vocabulary, rules))
     }

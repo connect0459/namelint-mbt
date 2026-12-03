@@ -29,7 +29,7 @@ pub impl Rule for AcronymCase
 pub struct BooleanPrefix {
   // private fields
 }
-pub fn BooleanPrefix::new(prefixes? : Array[String], extra? : Array[String], parameters? : Bool) -> Self
+pub fn BooleanPrefix::new(prefixes? : Array[String], extra? : Array[String], parameters? : Bool, test_parameters? : Bool) -> Self
 pub impl Rule for BooleanPrefix
 
 pub struct Configured {
@@ -69,7 +69,7 @@ pub(all) enum Severity {
 pub struct SingleLetterName {
   // private fields
 }
-pub fn SingleLetterName::new(allowed? : Array[String]) -> Self
+pub fn SingleLetterName::new(allowed? : Array[String], test_parameters? : Bool) -> Self
 pub impl Rule for SingleLetterName
 
 pub struct Synonym {

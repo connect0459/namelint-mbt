@@ -106,11 +106,15 @@ pub fn sort_by_position(diagnostics : Array[Diagnostic]) -> Array[Diagnostic] {
 ///|
 pub struct SingleLetterName {
   priv allowed : Array[String]
+  priv test_parameters : Bool
 }
 
 ///|
-pub fn SingleLetterName::new(allowed~ : Array[String] = []) -> SingleLetterName {
-  { allowed: allowed.copy(), }
+pub fn SingleLetterName::new(
+  allowed~ : Array[String] = [],
+  test_parameters~ : Bool = true,
+) -> SingleLetterName {
+  { allowed: allowed.copy(), test_parameters, }
 }
 
 ///|
@@ -120,6 +124,11 @@ pub impl Rule for SingleLetterName with fn id(_) {
 
 ///|
 pub impl Rule for SingleLetterName with fn check(self, declaration) {
+  if !self.test_parameters &&
+    declaration.in_test() &&
+    declaration.kind() == Parameter {
+    return None
+  }
   let raw = declaration.name().raw()
   if raw.char_length() == 1 && raw != "_" && !self.allowed.contains(raw) {
     Some("Single-letter name `\{raw}` does not say what it represents")

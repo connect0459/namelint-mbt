@@ -86,3 +86,18 @@ test "parameters can be exempted while variables are still checked" {
     ],
   )
 }
+
+///|
+test "Boolean parameters in test code can be exempted" {
+  let rule = @rule.BooleanPrefix::new(test_parameters=false)
+  assert_eq(
+    violations(rule, [
+      declaration_named("expected", kind=Parameter, type_annotation="Boolean").with_test(
+        true,
+      ),
+      declaration_named("expected", type_annotation="Boolean").with_test(true),
+      declaration_named("expected", kind=Parameter, type_annotation="Boolean"),
+    ]).length(),
+    2,
+  )
+}

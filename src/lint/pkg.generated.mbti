@@ -10,6 +10,8 @@ import {
 // Values
 pub fn default_rules(Language, vocabulary? : @vocabulary.Vocabulary) -> Array[@rule.Configured]
 
+pub fn is_test_path(String) -> Bool
+
 pub fn lint_kotlin(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
 pub fn lint_php(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]

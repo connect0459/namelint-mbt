@@ -24,6 +24,7 @@ pub struct Declaration {
   priv column : Int32
   priv type_annotation : String?
   priv file : String
+  priv in_test : Bool
 }
 
 ///|
@@ -41,6 +42,7 @@ pub fn Declaration::new(
     column,
     type_annotation,
     file: "",
+    in_test: false,
   }
 }
 
@@ -77,4 +79,17 @@ pub fn Declaration::file(self : Declaration) -> String {
 ///|
 pub fn Declaration::with_file(self : Declaration, file : String) -> Declaration {
   { ..self, file, }
+}
+
+///|
+pub fn Declaration::in_test(self : Declaration) -> Bool {
+  self.in_test
+}
+
+///|
+pub fn Declaration::with_test(
+  self : Declaration,
+  in_test : Bool,
+) -> Declaration {
+  { ..self, in_test, }
 }
