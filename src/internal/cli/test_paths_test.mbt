@@ -72,3 +72,14 @@ test "relative source paths are resolved before patterns are applied" {
   )
   remove_all(root)
 }
+
+///|
+test "the base of the patterns is the directory of the configuration file" {
+  let config = @config.Config::parse("{\"tests\": [\"spec/\"]}")
+  let (rules, base) = @cli.test_rules(config, "/namelint.json")
+  assert_eq(base, "/")
+  assert_eq(rules is Some(_), true)
+  let (none, here) = @cli.test_rules(@config.Config::empty(), "namelint.json")
+  assert_eq(none is None, true)
+  assert_eq(here, @cli.absolute_path("."))
+}
