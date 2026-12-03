@@ -9,6 +9,8 @@ import {
 // Values
 pub fn run(Array[@declaration.Declaration], Array[Configured]) -> Array[Diagnostic]
 
+pub fn sort_by_position(Array[Diagnostic]) -> Array[Diagnostic]
+
 // Errors
 
 // Types and methods

@@ -77,7 +77,7 @@ test "default rules report acronym casing that differs within one file" {
 test "Swift source is linted with the default rules" {
   let source = "protocol ParsingProtocol {}\nvar enabled: Bool = true\nfunc send(msg: String) {}"
   assert_eq(report(@lint.lint_swift(source)), [
-    "3:11 abbreviation msg", "1:10 interface-suffix ParsingProtocol", "2:5 boolean-prefix enabled",
+    "1:10 interface-suffix ParsingProtocol", "2:5 boolean-prefix enabled", "3:11 abbreviation msg",
   ])
 }
 

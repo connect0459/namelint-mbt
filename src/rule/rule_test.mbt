@@ -118,3 +118,41 @@ test "diagnostics name the file their declaration came from" {
   ])
   assert_eq(diagnostics[0].file(), "a.kt")
 }
+
+///|
+test "diagnostics are ordered by file, line and column regardless of rule order" {
+  let rule = @rule.SingleLetterName::new()
+  let abbreviation = @rule.Abbreviation::new()
+  let late = @declaration.Declaration::new("x", Variable, 9, 1).with_file(
+    "a.kt",
+  )
+  let early = @declaration.Declaration::new("msg", Variable, 2, 1).with_file(
+    "a.kt",
+  )
+  let other = @declaration.Declaration::new("y", Variable, 1, 1).with_file(
+    "0.kt",
+  )
+  let diagnostics = @rule.run([late, early, other], [
+    @rule.Configured::new(rule, Warn),
+    @rule.Configured::new(abbreviation, Warn),
+  ])
+  assert_eq(
+    diagnostics.map(fn(d) { "\{d.file()}:\{d.line()} \{d.rule_id()}" }),
+    [
+      "0.kt:1 single-letter-name", "a.kt:2 abbreviation", "a.kt:9 single-letter-name",
+    ],
+  )
+}
+
+///|
+test "diagnostics at the same position keep the order of the rules" {
+  let first = @rule.SingleLetterName::new()
+  let second = @rule.Abbreviation::new(extra=[("m", "message")])
+  let diagnostics = @rule.run([declaration_named("m")], [
+    @rule.Configured::new(second, Warn),
+    @rule.Configured::new(first, Warn),
+  ])
+  assert_eq(diagnostics.map(fn(d) { d.rule_id() }), [
+    "abbreviation", "single-letter-name",
+  ])
+}

@@ -127,5 +127,5 @@ pub fn lint_sources(
       diagnostics.append(lint(language, of_language, vocabulary, rules))
     }
   }
-  diagnostics
+  @rule.sort_by_position(diagnostics)
 }

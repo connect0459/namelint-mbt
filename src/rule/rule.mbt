@@ -77,7 +77,30 @@ pub fn run(
       })
     }
   }
-  diagnostics
+  sort_by_position(diagnostics)
+}
+
+///|
+pub fn sort_by_position(diagnostics : Array[Diagnostic]) -> Array[Diagnostic] {
+  let indexed = diagnostics.mapi(fn(index, diagnostic) { (index, diagnostic) })
+  indexed.sort_by(fn(a, b) {
+    let (index_a, left) = a
+    let (index_b, right) = b
+    let by_file = left.file.compare(right.file)
+    if by_file != 0 {
+      return by_file
+    }
+    let by_line = left.line.compare(right.line)
+    if by_line != 0 {
+      return by_line
+    }
+    let by_column = left.column.compare(right.column)
+    if by_column != 0 {
+      return by_column
+    }
+    index_a.compare(index_b)
+  })
+  indexed.map(fn(pair) { pair.1 })
 }
 
 ///|
