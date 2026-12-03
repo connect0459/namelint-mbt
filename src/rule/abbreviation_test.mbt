@@ -65,3 +65,20 @@ test "an allowed abbreviation overrides an extra dictionary entry" {
   ])
   assert_eq(violations(rule, [declaration_named("ap")]), [])
 }
+
+///|
+test "ambiguous or widely known abbreviations are not in the built-in dictionary" {
+  let rule = @rule.Abbreviation::new()
+  assert_eq(
+    violations(rule, [
+      declaration_named("titleRes"),
+      declaration_named("cacheDir"),
+      declaration_named("env"),
+      declaration_named("doc"),
+      declaration_named("len"),
+      declaration_named("pos"),
+      declaration_named("src"),
+    ]),
+    [],
+  )
+}

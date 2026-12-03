@@ -48,3 +48,15 @@ test "callers can supply their own type words" {
   ])
   assert_eq(violations(rule, [declaration_named("userList")]), [])
 }
+
+///|
+test "SCREAMING_SNAKE_CASE constants may end with a type word" {
+  let rule = @rule.TypeMetadata::new()
+  assert_eq(
+    violations(rule, [
+      declaration_named("TEST_HASH_KEY_INVALID_LONG"),
+      declaration_named("MAX_RETRY_COUNT_INT"),
+    ]),
+    [],
+  )
+}

@@ -27,6 +27,9 @@ pub impl Rule for TypeMetadata with fn check(self, declaration) {
     Variable | Parameter => ()
     _ => return None
   }
+  if declaration.name().convention() == ScreamingSnake {
+    return None
+  }
   let words = declaration.name().words()
   if words.length() < 2 {
     return None
