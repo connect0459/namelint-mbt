@@ -7,6 +7,7 @@ pub fn default_rules() -> Array[@rule.Configured] {
     @rule.Configured::new(@rule.InterfaceSuffix::new(), Warn),
     @rule.Configured::new(@rule.BooleanPrefix::new(), Warn),
     @rule.Configured::new(@rule.NegatedBoolean::new(), Warn),
+    @rule.Configured::new(@rule.AcronymCase::new(), Warn),
   ]
 }
 

@@ -18,6 +18,12 @@ pub struct Abbreviation {
 pub fn Abbreviation::new(extra? : Array[(String, String)]) -> Self
 pub impl Rule for Abbreviation
 
+pub struct AcronymCase {
+  // private fields
+}
+pub fn AcronymCase::new(acronyms? : Array[String]) -> Self
+pub impl Rule for AcronymCase
+
 pub struct BooleanPrefix {
   // private fields
 }

@@ -66,3 +66,9 @@ test "default rules report Boolean names that lack a prefix or are negated" {
     "1:5 boolean-prefix status", "2:5 negated-boolean isNotReady",
   ])
 }
+
+///|
+test "default rules report acronym casing that differs within one file" {
+  let source = "class XmlParser\nclass XMLWriter"
+  assert_eq(report(@lint.lint_kotlin(source)), ["2:7 acronym-case XMLWriter"])
+}
