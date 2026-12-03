@@ -12,11 +12,7 @@ import {
 
 // Types and methods
 pub struct Declaration {
-  name : @identifier.Identifier
-  kind : Kind
-  line : Int32
-  column : Int32
-  type_annotation : String?
+  // private fields
 }
 pub fn Declaration::column(Self) -> Int32
 pub fn Declaration::kind(Self) -> Kind

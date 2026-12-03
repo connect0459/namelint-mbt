@@ -50,9 +50,9 @@ pub fn run(
             rule_id: entry.rule.id(),
             severity: entry.severity,
             message,
-            name: declaration.name.raw(),
-            line: declaration.line,
-            column: declaration.column,
+            name: declaration.name().raw(),
+            line: declaration.line(),
+            column: declaration.column(),
           })
         None => ()
       }
@@ -78,7 +78,7 @@ pub impl Rule for SingleLetterName with fn id(_) {
 
 ///|
 pub impl Rule for SingleLetterName with fn check(self, declaration) {
-  let raw = declaration.name.raw()
+  let raw = declaration.name().raw()
   if raw.char_length() == 1 && raw != "_" && !self.allowed.contains(raw) {
     Some("Single-letter name `\{raw}` does not say what it represents")
   } else {
