@@ -1,6 +1,6 @@
 # todo - namelint
 
-Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) over Kotlin, Swift, and PHP scanners, tunable by a project vocabulary (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `vocabulary`, `rule`, `lint` packages). A `namelint` command exists; remaining: configuration file for per-rule severity.
+Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) over Kotlin, Swift, and PHP scanners, tunable by a project vocabulary (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `vocabulary`, `rule`, `lint` packages). A `namelint` command with a configuration file (rule severities, per-language overrides, excludes, vocabulary, format) exists.
 
 ---
 
@@ -52,6 +52,9 @@ Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) ove
 - **Swift `Protocol` suffix stays a warning by default**: the Swift API Design Guidelines reserve such a suffix for rare exceptions, so the rule is not relaxed for Swift. Teams that use it as a house convention silence it through `allowed_names`. Severity can already be `Warn` or `Off` per rule through `Configured`, but the CLI cannot set it until the configuration file exists.
 - **Test code**: `Source::new` decides from the path whether a source is test code (`is_test_path`): a directory named `test`, `tests`, `Test`, `Tests`, `androidTest` or ending in `Tests`, or a file name ending in `Test` / `Tests`. Directories ending in plain `Test` do not count because names such as `AbTest` are product features. The flag travels on `Declaration` (`with_test` / `in_test`).
 - **Relaxed rules in test code**: `default_rules` builds `SingleLetterName` and `BooleanPrefix` with `test_parameters=false`, so parameters in test code are skipped by `single-letter-name` and `boolean-prefix` (data-provider flags such as `expected`, sort callbacks such as `a` / `b`). `abbreviation` and every other rule apply to tests unchanged, on purpose, so test names keep being improved. `type-metadata` is not relaxed.
+- **Configuration file** (`namelint.json`, package `config`, JSON like the vocabulary): keys `format`, `exclude`, `vocabulary` (a path, resolved against the configuration file's directory, or the vocabulary object inline), `rules` (rule id → `error` / `warn` / `off`) and `languages.<kotlin|swift|php>.rules` (beats the global `rules` for that language). Unknown keys, rule ids and languages are errors so a typo cannot silently disable a rule. Severity resolution order: language entry, global entry, rule default.
+- **Configuration discovery**: `--config FILE`, otherwise `./namelint.json` if it exists; there is no upward search because the tool is meant to run from the repository root. Command-line `--format` and `--vocabulary` replace the configured values, `--exclude` adds to the configured ones, and a broken configuration is a usage error (exit code 2).
+- **Rules are never omitted from a rule set, only switched off**: `interface-suffix` is part of the PHP rule set with default severity `Off`, so a configuration can enable it. `lint.rule_ids()` lists the ids a configuration may name. Granularity beyond language (per path) is deliberately not offered yet.
 - **Language rule sets**: `default_rules(language)`; PHP omits `interface-suffix` because the `Interface` suffix is the PHP convention (following the language's conventions outranks the rule). Swift protocols are checked for a `Protocol` suffix by the same rule.
 
 ---
@@ -72,7 +75,7 @@ Each phase follows Red → Green → Refactor.
 
 - Language conventions beyond `interface-suffix` (for example PHP `snake_case` versus `camelCase` names) are not modelled yet.
 - Rules do not yet see scope (for example a method name that repeats its enclosing class).
-- A configuration file for per-rule severity (and `.gitignore` handling in the directory walk).
+- `.gitignore` handling in the directory walk, and overrides of the test-code path rules.
 - Trial runs: Kotlin, Swift and PHP done once (results are kept out of the repository). A PHP codebase of over twenty thousand files ran to completion in about five seconds with a release build (about a minute with a debug build), and every sampled position in the Swift and PHP runs matched the source. Prefer `moon build --release` for large trees.
 - Property names with a leading underscore and a list or map suffix are the bulk of `type-metadata` hits on PHP; they are legitimate findings but repetitive, so output grouping by name may help.
 - `interface-suffix` reports the `I` prefix that some Kotlin projects keep during migration; today the only escape is `allowed_names`.
