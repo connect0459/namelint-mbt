@@ -1,0 +1,6 @@
+{
+  "languages": {
+    "php": { "rules": { "interface-suffix": "warn" } }
+  },
+  "vocabulary": "vocabulary.json"
+}

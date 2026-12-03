@@ -1,0 +1,6 @@
+{
+  "synonyms": [
+    { "canonical": "delete", "aliases": ["remove"] }
+  ],
+  "allowed_abbreviations": ["msg"]
+}

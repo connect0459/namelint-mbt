@@ -1,0 +1,7 @@
+{
+  "synonyms": [
+    { "canonical": "delete", "aliases": ["remove"] }
+  ],
+  "acronyms": ["kyc"],
+  "boolean_prefixes": ["shows"]
+}

@@ -1,0 +1,10 @@
+{
+  "format": "text",
+  "exclude": [],
+  "gitignore": true,
+  "globalGitignore": true,
+  "tests": [],
+  "rules": {},
+  "languages": {},
+  "vocabulary": "vocabulary.json"
+}

@@ -173,6 +173,11 @@ test {
 
 Severities are set with `@lint.Severities::new(global=…, by_language=…)`; to use your own rules, implement the `Rule` trait and pass `rules=[…]`.
 
+## Examples and templates
+
+- [`examples/`](examples) holds runnable projects for Kotlin, Swift, and PHP, each with deliberately imperfect names, a `namelint.json`, a `vocabulary.json`, and the real output. The tests run them, so they cannot drift from the tool.
+- [`templates/`](templates) holds a `namelint.json` and a `vocabulary.json` that list every key with its default, to copy into a project.
+
 ## Limitations
 
 - Identifiers come from scanners, not parsers: closure parameters, `for` / `catch` bindings, and PHP local variables are not collected.

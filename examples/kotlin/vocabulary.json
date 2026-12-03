@@ -1,0 +1,8 @@
+{
+  "synonyms": [
+    { "canonical": "delete", "aliases": ["remove", "erase"] },
+    { "canonical": "show", "aliases": ["display"], "kinds": ["function"], "position": "first" }
+  ],
+  "allowed_names": ["sdkInt"],
+  "boolean_prefixes": ["use"]
+}

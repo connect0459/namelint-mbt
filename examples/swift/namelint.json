@@ -1,0 +1,7 @@
+{
+  "rules": { "acronym-case": "error" },
+  "languages": {
+    "swift": { "rules": { "type-metadata": "off" } }
+  },
+  "vocabulary": "vocabulary.json"
+}
