@@ -1,0 +1,30 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/config"
+
+import {
+  "connect0459/namelint/lint",
+  "connect0459/namelint/vocabulary",
+}
+
+// Values
+
+// Errors
+pub suberror ConfigError {
+  Invalid(String)
+}
+
+// Types and methods
+pub struct Config {
+  // private fields
+}
+pub fn Config::empty() -> Self
+pub fn Config::exclude(Self) -> Array[String]
+pub fn Config::format(Self) -> String?
+pub fn Config::parse(String) -> Self raise ConfigError
+pub fn Config::severities(Self) -> @lint.Severities
+pub fn Config::vocabulary(Self) -> @vocabulary.Vocabulary?
+pub fn Config::vocabulary_path(Self) -> String?
+
+// Type aliases
+
+// Traits

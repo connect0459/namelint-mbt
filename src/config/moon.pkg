@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/json",
+  "connect0459/namelint/lint",
+  "connect0459/namelint/rule",
+  "connect0459/namelint/vocabulary",
+}
