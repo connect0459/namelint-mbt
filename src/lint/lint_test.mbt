@@ -323,3 +323,14 @@ test "severities apply to many sources at once" {
   let sources = [@lint.Source::new("a.kt", Kotlin, "val x = 1")]
   assert_eq(@lint.lint_sources(sources, severities~)[0].severity(), Error)
 }
+
+///|
+test "a narrowed synonym group only reports leading words of functions" {
+  let vocabulary = vocabulary_of(
+    "{\"synonyms\": [{\"canonical\": \"show\", \"aliases\": [\"display\"], \"kinds\": [\"function\"], \"position\": \"first\"}]}",
+  )
+  let source = "fun displayList() {}\nval displayOrder = 1\nfun pointDisplay() {}"
+  assert_eq(report(@lint.lint_kotlin(source, vocabulary~)), [
+    "1:5 synonym displayList",
+  ])
+}

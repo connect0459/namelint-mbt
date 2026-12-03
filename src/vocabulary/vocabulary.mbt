@@ -7,14 +7,18 @@ pub suberror VocabularyError {
 pub struct SynonymGroup {
   priv canonical : String
   priv aliases : Array[String]
+  priv kinds : Array[String]
+  priv first_word_only : Bool
 }
 
 ///|
 pub fn SynonymGroup::new(
   canonical : String,
   aliases : Array[String],
+  kinds~ : Array[String] = [],
+  first_word_only~ : Bool = false,
 ) -> SynonymGroup {
-  { canonical, aliases: aliases.copy(), }
+  { canonical, aliases: aliases.copy(), kinds: kinds.copy(), first_word_only, }
 }
 
 ///|
@@ -25,6 +29,16 @@ pub fn SynonymGroup::canonical(self : SynonymGroup) -> String {
 ///|
 pub fn SynonymGroup::aliases(self : SynonymGroup) -> Array[String] {
   self.aliases.copy()
+}
+
+///|
+pub fn SynonymGroup::kinds(self : SynonymGroup) -> Array[String] {
+  self.kinds.copy()
+}
+
+///|
+pub fn SynonymGroup::first_word_only(self : SynonymGroup) -> Bool {
+  self.first_word_only
 }
 
 ///|
@@ -134,6 +148,33 @@ fn words(value : Json, section : String) -> Array[String] raise VocabularyError 
 }
 
 ///|
+let kind_categories : Array[String] = [
+  "function", "type", "variable", "parameter", "constant",
+]
+
+///|
+fn kind_names(value : Json) -> Array[String] raise VocabularyError {
+  match value {
+    Array(items) =>
+      items.map(fn(item) raise VocabularyError {
+        match item {
+          String(text) => {
+            let lower = text.to_lower()
+            if !kind_categories.contains(lower) {
+              raise Invalid(
+                "Unknown kind `\{text}`; use function, type, variable, parameter or constant",
+              )
+            }
+            lower
+          }
+          _ => raise Invalid("`kinds` must be an array of strings")
+        }
+      })
+    _ => raise Invalid("`kinds` must be an array of strings")
+  }
+}
+
+///|
 fn synonym_groups(value : Json) -> Array[SynonymGroup] raise VocabularyError {
   let shape = "Each synonym group needs a string `canonical` and an array of string `aliases`"
   let items = match value {
@@ -161,6 +202,21 @@ fn synonym_groups(value : Json) -> Array[SynonymGroup] raise VocabularyError {
         })
       _ => raise Invalid(shape)
     }
+    let mut kinds : Array[String] = []
+    let mut first_word_only = false
+    for key, option in object {
+      match key {
+        "canonical" | "aliases" => ()
+        "kinds" => kinds = kind_names(option)
+        "position" =>
+          match option {
+            String("first") => first_word_only = true
+            String("any") => first_word_only = false
+            _ => raise Invalid("`position` must be \"first\" or \"any\"")
+          }
+        _ => raise Invalid("Unknown key `\{key}` in a synonym group")
+      }
+    }
     for entry in [canonical, ..aliases] {
       if seen.contains(entry) {
         if aliases.contains(canonical) && entry == canonical {
@@ -170,7 +226,7 @@ fn synonym_groups(value : Json) -> Array[SynonymGroup] raise VocabularyError {
       }
       seen.push(entry)
     }
-    groups.push(SynonymGroup::new(canonical, aliases))
+    groups.push(SynonymGroup::new(canonical, aliases, kinds~, first_word_only~))
   }
   groups
 }

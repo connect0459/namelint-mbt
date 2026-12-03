@@ -22,6 +22,6 @@ Rule abstraction and diagnostics.
 | `boolean-prefix` | `BooleanPrefix` | Boolean variables and parameters without `is` / `has` / `can` ... (`extra` adds prefixes, `parameters=false` skips parameters, `test_parameters=false` skips parameters in test code) |
 | `negated-boolean` | `NegatedBoolean` | Boolean names containing `not`, `invalid`, `disable` ... |
 | `acronym-case` | `AcronymCase` | Acronyms written `XML` in some declarations and `Xml` in others (`extra` adds acronyms) |
-| `synonym` | `Synonym` | Alias words of a vocabulary synonym group; names the canonical word |
+| `synonym` | `Synonym` | Alias words of a `SynonymGroup` (optionally limited to kinds and to the first word); names the canonical word |
 
 Boolean rules use explicit `Boolean` type annotations only. Functions returning Boolean are exempt from the prefix rule because verbs such as `contains` are valid method names.

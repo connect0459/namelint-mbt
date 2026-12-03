@@ -4,7 +4,10 @@ The project vocabulary: terms the team has agreed on. It is parsed from a JSON s
 
 ```json
 {
-  "synonyms": [{ "canonical": "delete", "aliases": ["remove", "erase"] }],
+  "synonyms": [
+    { "canonical": "delete", "aliases": ["remove", "erase"] },
+    { "canonical": "show", "aliases": ["display"], "kinds": ["function"], "position": "first" }
+  ],
   "allowed_abbreviations": ["msg"],
   "abbreviations": { "ap": "accountsPayable" },
   "acronyms": ["kyc"],
@@ -15,7 +18,7 @@ The project vocabulary: terms the team has agreed on. It is parsed from a JSON s
 
 | Section | Meaning |
 | :--- | :--- |
-| `synonyms` | Each concept has one canonical word; aliases are reported and replaced by it |
+| `synonyms` | Each concept has one canonical word; aliases are reported and replaced by it. A group may add `kinds` (`function`, `type`, `variable`, `parameter`, `constant`) and `position` (`first` = only the leading word of a name, `any` = anywhere, the default) so that a verb alias does not hit nouns such as `displayOrder` |
 | `allowed_abbreviations` | Abbreviations the `abbreviation` rule must accept in this project |
 | `abbreviations` | Extra abbreviation → spelled-out form entries for the `abbreviation` rule |
 | `acronyms` | Extra acronyms the `acronym-case` rule keeps consistent |

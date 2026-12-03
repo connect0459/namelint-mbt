@@ -18,7 +18,9 @@ pub struct SynonymGroup {
 }
 pub fn SynonymGroup::aliases(Self) -> Array[String]
 pub fn SynonymGroup::canonical(Self) -> String
-pub fn SynonymGroup::new(String, Array[String]) -> Self
+pub fn SynonymGroup::first_word_only(Self) -> Bool
+pub fn SynonymGroup::kinds(Self) -> Array[String]
+pub fn SynonymGroup::new(String, Array[String], kinds? : Array[String], first_word_only? : Bool) -> Self
 
 pub struct Vocabulary {
   // private fields

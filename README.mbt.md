@@ -114,7 +114,10 @@ The vocabulary records what the team has agreed on. All sections are optional:
 
 ```json
 {
-  "synonyms": [{ "canonical": "delete", "aliases": ["remove", "erase"] }],
+  "synonyms": [
+    { "canonical": "delete", "aliases": ["remove", "erase"] },
+    { "canonical": "show", "aliases": ["display"], "kinds": ["function"], "position": "first" }
+  ],
   "allowed_abbreviations": ["msg"],
   "abbreviations": { "ap": "accountsPayable" },
   "acronyms": ["kyc"],
@@ -123,7 +126,7 @@ The vocabulary records what the team has agreed on. All sections are optional:
 }
 ```
 
-`allowed_names` exempts whole identifiers (exact match) from every rule, which is the escape hatch for platform terms and legacy names.
+A synonym group can be limited to declaration kinds (`function`, `type`, `variable`, `parameter`, `constant`) and to the leading word of a name, so that a verb alias does not hit nouns such as `displayOrder`. `allowed_names` exempts whole identifiers (exact match) from every rule, which is the escape hatch for platform terms and legacy names.
 
 ### Library
 

@@ -77,8 +77,13 @@ pub impl Rule for SingleLetterName
 pub struct Synonym {
   // private fields
 }
-pub fn Synonym::new(Array[(String, Array[String])]) -> Self
+pub fn Synonym::new(Array[SynonymGroup]) -> Self
 pub impl Rule for Synonym
+
+pub struct SynonymGroup {
+  // private fields
+}
+pub fn SynonymGroup::new(String, Array[String], kinds? : Array[String], first_word_only? : Bool) -> Self
 
 pub struct TypeMetadata {
   // private fields

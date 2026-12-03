@@ -63,7 +63,14 @@ pub fn default_rules(
 ) -> Array[@rule.Configured] {
   let groups = vocabulary
     .synonyms()
-    .map(fn(group) { (group.canonical(), group.aliases()) })
+    .map(fn(group) {
+      @rule.SynonymGroup::new(
+        group.canonical(),
+        group.aliases(),
+        kinds=group.kinds(),
+        first_word_only=group.first_word_only(),
+      )
+    })
   let rules : Array[(&@rule.Rule, @rule.Severity)] = [
     (@rule.SingleLetterName::new(test_parameters=false), Warn),
     (

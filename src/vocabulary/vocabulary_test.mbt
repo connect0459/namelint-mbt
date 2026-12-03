@@ -194,3 +194,70 @@ test "a vocabulary can be read from an already parsed JSON value" {
   }
   assert_eq(invalid, "The vocabulary must be a JSON object")
 }
+
+///|
+test "a synonym group can be limited to kinds and to the first word" {
+  let vocabulary = @vocabulary.Vocabulary::parse(
+    (
+      #|{"synonyms": [
+      #|  {"canonical": "show", "aliases": ["display"], "kinds": ["function", "Parameter"], "position": "first"},
+      #|  {"canonical": "delete", "aliases": ["remove"]}
+      #|]}
+    ),
+  )
+  let groups = vocabulary.synonyms()
+  assert_eq(groups[0].kinds(), ["function", "parameter"])
+  assert_eq(groups[0].first_word_only(), true)
+  assert_eq(groups[1].kinds(), [])
+  assert_eq(groups[1].first_word_only(), false)
+  let explicit_any = @vocabulary.Vocabulary::parse(
+    "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"], \"position\": \"any\"}]}",
+  )
+  assert_eq(explicit_any.synonyms()[0].first_word_only(), false)
+}
+
+///|
+test "synonym groups built from code can carry kinds and a position" {
+  let group = @vocabulary.SynonymGroup::new(
+    "start",
+    ["begin"],
+    kinds=["function"],
+    first_word_only=true,
+  )
+  assert_eq(group.kinds(), ["function"])
+  assert_eq(group.first_word_only(), true)
+}
+
+///|
+test "kinds and position are validated" {
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"], \"kinds\": [\"method\"]}]}",
+    ),
+    "Unknown kind `method`; use function, type, variable, parameter or constant",
+  )
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"], \"kinds\": \"function\"}]}",
+    ),
+    "`kinds` must be an array of strings",
+  )
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"], \"kinds\": [1]}]}",
+    ),
+    "`kinds` must be an array of strings",
+  )
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"], \"position\": \"last\"}]}",
+    ),
+    "`position` must be \"first\" or \"any\"",
+  )
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"], \"extra\": 1}]}",
+    ),
+    "Unknown key `extra` in a synonym group",
+  )
+}
