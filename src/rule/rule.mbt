@@ -55,6 +55,16 @@ pub fn Configured::new(rule : &Rule, severity : Severity) -> Configured {
 }
 
 ///|
+pub fn Configured::rule_id(self : Configured) -> String {
+  self.rule.id()
+}
+
+///|
+pub fn Configured::severity(self : Configured) -> Severity {
+  self.severity
+}
+
+///|
 pub fn run(
   declarations : Array[@declaration.Declaration],
   configured : Array[Configured],

@@ -274,3 +274,52 @@ test "test code keeps the rules that were not relaxed" {
     "src/test/MsgTest.kt:1:5 abbreviation msg", "src/test/MsgTest.kt:2:5 single-letter-name x",
   ])
 }
+
+///|
+test "every built-in rule has an id" {
+  assert_eq(@lint.rule_ids(), [
+    "single-letter-name", "abbreviation", "type-metadata", "interface-suffix", "boolean-prefix",
+    "negated-boolean", "acronym-case", "synonym",
+  ])
+}
+
+///|
+test "severities set per rule apply to every language" {
+  let severities = @lint.Severities::new(global=[
+    ("interface-suffix", Off),
+    ("abbreviation", Error),
+  ])
+  assert_eq(report(@lint.lint_kotlin("interface IFoo", severities~)), [])
+  let diagnostics = @lint.lint_kotlin("val msg = 1", severities~)
+  assert_eq(diagnostics[0].severity(), Error)
+}
+
+///|
+test "a language override beats the global severity for that language only" {
+  let severities = @lint.Severities::new(global=[("abbreviation", Error)], by_language=[
+    (Swift, [("abbreviation", Off)]),
+  ])
+  assert_eq(report(@lint.lint_swift("let msg = 1", severities~)), [])
+  assert_eq(report(@lint.lint_kotlin("val msg = 1", severities~)), [
+    "1:5 abbreviation msg",
+  ])
+}
+
+///|
+test "interface-suffix is off for PHP by default but can be switched on" {
+  let source = "<?php\ninterface ClockInterface {}"
+  assert_eq(report(@lint.lint_php(source)), [])
+  let severities = @lint.Severities::new(by_language=[
+    (Php, [("interface-suffix", Warn)]),
+  ])
+  assert_eq(report(@lint.lint_php(source, severities~)), [
+    "2:11 interface-suffix ClockInterface",
+  ])
+}
+
+///|
+test "severities apply to many sources at once" {
+  let severities = @lint.Severities::new(global=[("single-letter-name", Error)])
+  let sources = [@lint.Source::new("a.kt", Kotlin, "val x = 1")]
+  assert_eq(@lint.lint_sources(sources, severities~)[0].severity(), Error)
+}

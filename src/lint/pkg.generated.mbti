@@ -8,17 +8,19 @@ import {
 }
 
 // Values
-pub fn default_rules(Language, vocabulary? : @vocabulary.Vocabulary) -> Array[@rule.Configured]
+pub fn default_rules(Language, vocabulary? : @vocabulary.Vocabulary, severities? : Severities) -> Array[@rule.Configured]
 
 pub fn is_test_path(String) -> Bool
 
-pub fn lint_kotlin(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_kotlin(String, vocabulary? : @vocabulary.Vocabulary, severities? : Severities, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
-pub fn lint_php(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_php(String, vocabulary? : @vocabulary.Vocabulary, severities? : Severities, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
-pub fn lint_sources(Array[Source], vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_sources(Array[Source], vocabulary? : @vocabulary.Vocabulary, severities? : Severities, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
-pub fn lint_swift(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_swift(String, vocabulary? : @vocabulary.Vocabulary, severities? : Severities, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+
+pub fn rule_ids() -> Array[String]
 
 // Errors
 
@@ -29,6 +31,11 @@ pub(all) enum Language {
   Swift
   Php
 }
+
+pub struct Severities {
+  // private fields
+}
+pub fn Severities::new(global? : Array[(String, @rule.Severity)], by_language? : Array[(Language, Array[(String, @rule.Severity)])]) -> Self
 
 pub struct Source {
   // private fields

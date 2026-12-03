@@ -36,6 +36,8 @@ pub struct Configured {
   // private fields
 }
 pub fn Configured::new(&Rule, Severity) -> Self
+pub fn Configured::rule_id(Self) -> String
+pub fn Configured::severity(Self) -> Severity
 
 pub struct Diagnostic {
   // private fields

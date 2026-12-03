@@ -7,27 +7,75 @@ pub(all) enum Language {
 }
 
 ///|
+pub struct Severities {
+  priv global : Array[(String, @rule.Severity)]
+  priv by_language : Array[(Language, Array[(String, @rule.Severity)])]
+}
+
+///|
+pub fn Severities::new(
+  global~ : Array[(String, @rule.Severity)] = [],
+  by_language~ : Array[(Language, Array[(String, @rule.Severity)])] = [],
+) -> Severities {
+  { global, by_language, }
+}
+
+///|
+fn find_severity(
+  entries : Array[(String, @rule.Severity)],
+  id : String,
+) -> @rule.Severity? {
+  let mut found : @rule.Severity? = None
+  for entry in entries {
+    if entry.0 == id {
+      found = Some(entry.1)
+    }
+  }
+  found
+}
+
+///|
+fn Severities::resolve(
+  self : Severities,
+  language : Language,
+  id : String,
+  default : @rule.Severity,
+) -> @rule.Severity {
+  for entry in self.by_language {
+    if entry.0 == language {
+      match find_severity(entry.1, id) {
+        Some(severity) => return severity
+        None => ()
+      }
+    }
+  }
+  match find_severity(self.global, id) {
+    Some(severity) => severity
+    None => default
+  }
+}
+
+///|
 pub fn default_rules(
   language : Language,
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
+  severities~ : Severities = Severities::new(),
 ) -> Array[@rule.Configured] {
   let groups = vocabulary
     .synonyms()
     .map(fn(group) { (group.canonical(), group.aliases()) })
-  let rules = [
-    @rule.Configured::new(
-      @rule.SingleLetterName::new(test_parameters=false),
-      Warn,
-    ),
-    @rule.Configured::new(
+  let rules : Array[(&@rule.Rule, @rule.Severity)] = [
+    (@rule.SingleLetterName::new(test_parameters=false), Warn),
+    (
       @rule.Abbreviation::new(
         extra=vocabulary.abbreviations(),
         allowed=vocabulary.allowed_abbreviations(),
       ),
       Warn,
     ),
-    @rule.Configured::new(@rule.TypeMetadata::new(), Warn),
-    @rule.Configured::new(
+    (@rule.TypeMetadata::new(), Warn),
+    (@rule.InterfaceSuffix::new(), if language == Php { Off } else { Warn }),
+    (
       @rule.BooleanPrefix::new(
         extra=vocabulary.boolean_prefixes(),
         parameters=language != Swift,
@@ -35,20 +83,22 @@ pub fn default_rules(
       ),
       Warn,
     ),
-    @rule.Configured::new(@rule.NegatedBoolean::new(), Warn),
-    @rule.Configured::new(
-      @rule.AcronymCase::new(extra=vocabulary.acronyms()),
-      Warn,
-    ),
-    @rule.Configured::new(@rule.Synonym::new(groups), Warn),
+    (@rule.NegatedBoolean::new(), Warn),
+    (@rule.AcronymCase::new(extra=vocabulary.acronyms()), Warn),
+    (@rule.Synonym::new(groups), Warn),
   ]
-  match language {
-    Php => rules
-    Kotlin | Swift => {
-      rules.insert(3, @rule.Configured::new(@rule.InterfaceSuffix::new(), Warn))
-      rules
-    }
-  }
+  rules.map(fn(entry) {
+    let (rule, default) = entry
+    @rule.Configured::new(
+      rule,
+      severities.resolve(language, rule.id(), default),
+    )
+  })
+}
+
+///|
+pub fn rule_ids() -> Array[String] {
+  default_rules(Kotlin).map(fn(configured) { configured.rule_id() })
 }
 
 ///|
@@ -68,6 +118,7 @@ fn lint(
   language : Language,
   sources : Array[Source],
   vocabulary : @vocabulary.Vocabulary,
+  severities : Severities,
   rules : Array[@rule.Configured]?,
 ) -> Array[@rule.Diagnostic] {
   let declarations : Array[@declaration.Declaration] = []
@@ -80,7 +131,7 @@ fn lint(
   }
   let configured = match rules {
     Some(rules) => rules
-    None => default_rules(language, vocabulary~)
+    None => default_rules(language, vocabulary~, severities~)
   }
   let allowed = vocabulary.allowed_names()
   @rule.run(declarations, configured).filter(fn(diagnostic) {
@@ -92,27 +143,30 @@ fn lint(
 pub fn lint_kotlin(
   source : String,
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
+  severities~ : Severities = Severities::new(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
-  lint(Kotlin, [Source::new("", Kotlin, source)], vocabulary, rules)
+  lint(Kotlin, [Source::new("", Kotlin, source)], vocabulary, severities, rules)
 }
 
 ///|
 pub fn lint_swift(
   source : String,
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
+  severities~ : Severities = Severities::new(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
-  lint(Swift, [Source::new("", Swift, source)], vocabulary, rules)
+  lint(Swift, [Source::new("", Swift, source)], vocabulary, severities, rules)
 }
 
 ///|
 pub fn lint_php(
   source : String,
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
+  severities~ : Severities = Severities::new(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
-  lint(Php, [Source::new("", Php, source)], vocabulary, rules)
+  lint(Php, [Source::new("", Php, source)], vocabulary, severities, rules)
 }
 
 ///|
@@ -159,13 +213,16 @@ pub fn is_test_path(path : String) -> Bool {
 pub fn lint_sources(
   sources : Array[Source],
   vocabulary~ : @vocabulary.Vocabulary = @vocabulary.Vocabulary::empty(),
+  severities~ : Severities = Severities::new(),
   rules? : Array[@rule.Configured],
 ) -> Array[@rule.Diagnostic] {
   let diagnostics : Array[@rule.Diagnostic] = []
   for language in [Kotlin, Swift, Php] {
     let of_language = sources.filter(fn(source) { source.language == language })
     if !of_language.is_empty() {
-      diagnostics.append(lint(language, of_language, vocabulary, rules))
+      diagnostics.append(
+        lint(language, of_language, vocabulary, severities, rules),
+      )
     }
   }
   @rule.sort_by_position(diagnostics)
