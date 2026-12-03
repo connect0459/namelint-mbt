@@ -4,6 +4,7 @@ pub fn default_rules() -> Array[@rule.Configured] {
     @rule.Configured::new(@rule.SingleLetterName::new(), Warn),
     @rule.Configured::new(@rule.Abbreviation::new(), Warn),
     @rule.Configured::new(@rule.TypeMetadata::new(), Warn),
+    @rule.Configured::new(@rule.InterfaceSuffix::new(), Warn),
   ]
 }
 

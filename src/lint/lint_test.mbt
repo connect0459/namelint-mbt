@@ -51,3 +51,10 @@ test "default rules report type names embedded in Kotlin variable names" {
     ["1:5 type-metadata userList"],
   )
 }
+
+///|
+test "default rules report Kotlin interfaces named after the I prefix convention" {
+  assert_eq(report(@lint.lint_kotlin("interface IParser")), [
+    "1:11 interface-suffix IParser",
+  ])
+}
