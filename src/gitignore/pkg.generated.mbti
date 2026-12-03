@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/gitignore"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct Rules {
+  // private fields
+}
+pub fn Rules::parse(String) -> Self
+pub fn Rules::verdict(Self, String, is_dir? : Bool) -> Verdict
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Ignored
+  Allowed
+  NoMatch
+}
+
+// Type aliases
+
+// Traits
