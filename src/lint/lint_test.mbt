@@ -43,3 +43,11 @@ test "default rules report abbreviated Kotlin names" {
     "1:10 abbreviation msg",
   ])
 }
+
+///|
+test "default rules report type names embedded in Kotlin variable names" {
+  assert_eq(
+    report(@lint.lint_kotlin("val userList: List<User> = emptyList()")),
+    ["1:5 type-metadata userList"],
+  )
+}

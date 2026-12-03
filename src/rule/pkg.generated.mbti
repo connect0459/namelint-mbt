@@ -33,6 +33,11 @@ pub fn Diagnostic::name(Self) -> String
 pub fn Diagnostic::rule_id(Self) -> String
 pub fn Diagnostic::severity(Self) -> Severity
 
+pub struct InterfaceSuffix {
+}
+pub fn InterfaceSuffix::new() -> Self
+pub impl Rule for InterfaceSuffix
+
 #derive(Eq, @debug.Debug)
 pub(all) enum Severity {
   Error
@@ -45,6 +50,12 @@ pub struct SingleLetterName {
 }
 pub fn SingleLetterName::new(allowed? : Array[String]) -> Self
 pub impl Rule for SingleLetterName
+
+pub struct TypeMetadata {
+  // private fields
+}
+pub fn TypeMetadata::new(type_words? : Array[String]) -> Self
+pub impl Rule for TypeMetadata
 
 // Type aliases
 
