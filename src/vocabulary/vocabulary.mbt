@@ -197,6 +197,11 @@ pub fn Vocabulary::parse(text : String) -> Vocabulary raise VocabularyError {
   let root = @json.parse(text) catch {
     error => raise Invalid("Invalid JSON: \{error}")
   }
+  Vocabulary::from_json(root)
+}
+
+///|
+pub fn Vocabulary::from_json(root : Json) -> Vocabulary raise VocabularyError {
   let object = match root {
     Object(object) => object
     _ => raise Invalid("The vocabulary must be a JSON object")

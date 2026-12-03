@@ -180,3 +180,17 @@ test "allowed names and boolean prefixes must be arrays of valid words" {
     "Words must be non-empty and contain no whitespace: ``",
   )
 }
+
+///|
+test "a vocabulary can be read from an already parsed JSON value" {
+  let json = @json.parse("{\"acronyms\": [\"KYC\"]}")
+  assert_eq(@vocabulary.Vocabulary::from_json(json).acronyms(), ["kyc"])
+  let not_an_object = @json.parse("[]")
+  let invalid = try {
+    ignore(@vocabulary.Vocabulary::from_json(not_an_object))
+    "accepted"
+  } catch {
+    Invalid(message) => message
+  }
+  assert_eq(invalid, "The vocabulary must be a JSON object")
+}

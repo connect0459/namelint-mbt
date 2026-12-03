@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "connect0459/namelint/vocabulary"
 
+import {
+  "moonbitlang/core/json",
+}
+
 // Values
 
 // Errors
@@ -25,6 +29,7 @@ pub fn Vocabulary::allowed_abbreviations(Self) -> Array[String]
 pub fn Vocabulary::allowed_names(Self) -> Array[String]
 pub fn Vocabulary::boolean_prefixes(Self) -> Array[String]
 pub fn Vocabulary::empty() -> Self
+pub fn Vocabulary::from_json(@json.Json) -> Self raise VocabularyError
 pub fn Vocabulary::new(synonyms? : Array[SynonymGroup], allowed_abbreviations? : Array[String], abbreviations? : Array[(String, String)], acronyms? : Array[String], allowed_names? : Array[String], boolean_prefixes? : Array[String]) -> Self
 pub fn Vocabulary::parse(String) -> Self raise VocabularyError
 pub fn Vocabulary::synonyms(Self) -> Array[SynonymGroup]
