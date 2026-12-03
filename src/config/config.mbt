@@ -7,6 +7,7 @@ pub suberror ConfigError {
 pub struct Config {
   priv format : String?
   priv exclude : Array[String]
+  priv gitignore : Bool?
   priv vocabulary_path : String?
   priv vocabulary : @vocabulary.Vocabulary?
   priv severities : @lint.Severities
@@ -17,6 +18,7 @@ pub fn Config::empty() -> Config {
   {
     format: None,
     exclude: [],
+    gitignore: None,
     vocabulary_path: None,
     vocabulary: None,
     severities: @lint.Severities::new(),
@@ -31,6 +33,11 @@ pub fn Config::format(self : Config) -> String? {
 ///|
 pub fn Config::exclude(self : Config) -> Array[String] {
   self.exclude.copy()
+}
+
+///|
+pub fn Config::gitignore(self : Config) -> Bool? {
+  self.gitignore
 }
 
 ///|
@@ -140,6 +147,7 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
   }
   let mut format : String? = None
   let mut exclude : Array[String] = []
+  let mut gitignore : Bool? = None
   let mut vocabulary_path : String? = None
   let mut vocabulary : @vocabulary.Vocabulary? = None
   let mut global : Array[(String, @rule.Severity)] = []
@@ -153,6 +161,12 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
           _ => raise Invalid("`format` must be \"text\" or \"json\"")
         }
       "exclude" => exclude = strings(value, key)
+      "gitignore" =>
+        match value {
+          True => gitignore = Some(true)
+          False => gitignore = Some(false)
+          _ => raise Invalid("`gitignore` must be true or false")
+        }
       "vocabulary" =>
         match value {
           String(path) => vocabulary_path = Some(path)
@@ -173,6 +187,7 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
   {
     format,
     exclude,
+    gitignore,
     vocabulary_path,
     vocabulary,
     severities: @lint.Severities::new(global~, by_language~),

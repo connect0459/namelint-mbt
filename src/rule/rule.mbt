@@ -96,7 +96,7 @@ pub fn sort_by_position(diagnostics : Array[Diagnostic]) -> Array[Diagnostic] {
   indexed.sort_by(fn(a, b) {
     let (index_a, left) = a
     let (index_b, right) = b
-    let by_file = left.file.compare(right.file)
+    let by_file = left.file.lexical_compare(right.file)
     if by_file != 0 {
       return by_file
     }

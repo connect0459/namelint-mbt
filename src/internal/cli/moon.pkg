@@ -1,6 +1,8 @@
 import {
   "moonbitlang/x/fs",
+  "moonbitlang/core/env",
   "connect0459/namelint/config",
+  "connect0459/namelint/gitignore",
   "connect0459/namelint/lint",
   "connect0459/namelint/rule",
   "connect0459/namelint/vocabulary",

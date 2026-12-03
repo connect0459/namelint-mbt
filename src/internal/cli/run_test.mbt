@@ -257,3 +257,31 @@ test "vocabulary paths are resolved against the configuration file's directory" 
   )
   assert_eq(@cli.resolve_relative("namelint.json", "vocab.json"), "vocab.json")
 }
+
+///|
+test "gitignore applies to a run unless it is switched off by flag or configuration" {
+  let root = git_fixture()
+  let (_, ignored) = run_captured(["--format=json", root + "/src"])
+  assert_eq(
+    array_of(object_of(@json.parse(ignored))["diagnostics"]).length(),
+    3,
+  )
+  let (_, flag) = run_captured([
+    "--no-gitignore",
+    "--format=json",
+    root + "/src",
+  ])
+  assert_eq(array_of(object_of(@json.parse(flag))["diagnostics"]).length(), 6)
+  write(root + "/namelint.json", "{\"gitignore\": false}")
+  let (_, configured) = run_captured([
+    "--config",
+    root + "/namelint.json",
+    "--format=json",
+    root + "/src",
+  ])
+  assert_eq(
+    array_of(object_of(@json.parse(configured))["diagnostics"]).length(),
+    6,
+  )
+  remove_all(root)
+}

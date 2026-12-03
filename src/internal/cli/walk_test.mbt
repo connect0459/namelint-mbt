@@ -124,3 +124,128 @@ test "a trailing slash on a directory does not double the separator" {
   ])
   remove_all(root)
 }
+
+///|
+fn git_fixture() -> String {
+  let root = "namelint_cli_git_fixture"
+  if @fs.path_exists(root) {
+    remove_all(root)
+  }
+  for
+    directory in [
+      root,
+      root + "/.git",
+      root + "/src",
+      root + "/src/nested",
+      root + "/generated",
+    ] {
+    @fs.create_dir(directory) catch {
+      _ => abort("cannot create fixture")
+    }
+  }
+  write(root + "/.gitignore", "generated/\n*.tmp.kt\n/only_root.kt\n")
+  write(root + "/src/.gitignore", "Local.kt\n!Ignored.tmp.kt\n")
+  write(root + "/src/nested/.gitignore", "*\n")
+  write(root + "/src/Main.kt", "val x = 1\n")
+  write(root + "/src/Ignored.tmp.kt", "val a = 1\n")
+  write(root + "/src/Other.tmp.kt", "val b = 1\n")
+  write(root + "/src/Local.kt", "val c = 1\n")
+  write(root + "/src/only_root.kt", "val d = 1\n")
+  write(root + "/src/nested/Deep.kt", "val e = 1\n")
+  write(root + "/generated/Gen.kt", "val f = 1\n")
+  write(root + "/only_root.kt", "val g = 1\n")
+  root
+}
+
+///|
+fn names_of(collected : @cli.Collected, root : String) -> Array[String] {
+  collected.sources.map(fn(source) { source.0[root.length() + 1:].to_owned() })
+}
+
+///|
+test "gitignore files decide what a directory walk visits" {
+  let root = git_fixture()
+  let collected = @cli.collect_sources([root], [])
+  assert_eq(names_of(collected, root), [
+    "src/Ignored.tmp.kt", "src/Main.kt", "src/only_root.kt",
+  ])
+  remove_all(root)
+}
+
+///|
+test "gitignore files above the scanned directory apply up to the repository root" {
+  let root = git_fixture()
+  let collected = @cli.collect_sources([root + "/src"], [])
+  assert_eq(names_of(collected, root), [
+    "src/Ignored.tmp.kt", "src/Main.kt", "src/only_root.kt",
+  ])
+  remove_all(root)
+}
+
+///|
+test "gitignore can be switched off" {
+  let root = git_fixture()
+  let collected = @cli.collect_sources([root], [], gitignore=false)
+  assert_eq(names_of(collected, root), [
+    "generated/Gen.kt", "only_root.kt", "src/Ignored.tmp.kt", "src/Local.kt", "src/Main.kt",
+    "src/Other.tmp.kt", "src/nested/Deep.kt", "src/only_root.kt",
+  ])
+  remove_all(root)
+}
+
+///|
+test "a file named explicitly is read even when gitignore excludes it" {
+  let root = git_fixture()
+  let collected = @cli.collect_sources([root + "/generated/Gen.kt"], [])
+  assert_eq(names_of(collected, root), ["generated/Gen.kt"])
+  remove_all(root)
+}
+
+///|
+test "without a repository only the gitignore files at and below the scanned path apply" {
+  let root = "/tmp/namelint_gitignore_no_repo_fixture"
+  if @fs.path_exists(root) {
+    remove_all(root)
+  }
+  for directory in [root, root + "/src"] {
+    @fs.create_dir(directory) catch {
+      _ => abort("cannot create fixture")
+    }
+  }
+  write(root + "/.gitignore", "*.tmp.kt\n")
+  write(root + "/src/.gitignore", "Local.kt\n")
+  write(root + "/src/Main.kt", "val x = 1\n")
+  write(root + "/src/Other.tmp.kt", "val y = 1\n")
+  write(root + "/src/Local.kt", "val z = 1\n")
+  let collected = @cli.collect_sources([root + "/src"], [])
+  assert_eq(collected.sources.map(fn(s) { s.0 }), [
+    root + "/src/Main.kt",
+    root + "/src/Other.tmp.kt",
+  ])
+  remove_all(root)
+}
+
+///|
+test "names within a directory are visited alphabetically, not by length" {
+  let root = fixture()
+  write(root + "/src/A.kt", "val a1 = 1\n")
+  write(root + "/src/Longer.kt", "val a2 = 1\n")
+  let collected = @cli.collect_sources([root + "/src"], [])
+  assert_eq(collected.sources.map(fn(s) { s.0 }), [
+    root + "/src/A.kt",
+    root + "/src/Longer.kt",
+    root + "/src/Main.kt",
+    root + "/src/View.swift",
+  ])
+  remove_all(root)
+}
+
+///|
+test "paths with dot segments are normalized before gitignore files are located" {
+  let root = git_fixture()
+  let collected = @cli.collect_sources([root + "/src/./nested/../../src"], [])
+  assert_eq(names_of(collected, root), [
+    "src/./nested/../../src/Ignored.tmp.kt", "src/./nested/../../src/Main.kt", "src/./nested/../../src/only_root.kt",
+  ])
+  remove_all(root)
+}

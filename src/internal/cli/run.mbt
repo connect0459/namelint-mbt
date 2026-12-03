@@ -3,8 +3,8 @@ let usage : String =
   #|Usage: namelint [options] <path>...
   #|
   #|Lints identifier names in Kotlin (.kt), Swift (.swift) and PHP (.php) files.
-  #|Directories are searched recursively; hidden directories and vendor, build,
-  #|Pods, node_modules and DerivedData are skipped.
+  #|Directories are searched recursively; hidden directories, vendor, build, Pods,
+  #|node_modules, DerivedData and anything matched by .gitignore are skipped.
   #|
   #|Options:
   #|  --config <file>        JSON configuration (default: ./namelint.json if present)
@@ -12,6 +12,7 @@ let usage : String =
   #|  --vocabulary <file>    JSON vocabulary with synonyms and allowed terms
   #|                         (overrides the configuration's vocabulary)
   #|  --exclude <name>       Skip directories with this name (repeatable)
+  #|  --no-gitignore         Do not skip files matched by .gitignore files
   #|  -h, --help             Show this help
   #|
   #|Exit codes: 0 no errors, 1 error diagnostics, 2 usage or read failure.
@@ -138,6 +139,7 @@ pub fn run_to(args : Array[String], out : (String) -> Unit) -> Int32 {
   let collected = collect_sources(
     options.paths,
     config.exclude() + options.excludes,
+    gitignore=!options.no_gitignore && config.gitignore().unwrap_or(true),
   )
   let sources = collected.sources.map(fn(entry) {
     @lint.Source::new(entry.0, language_of(entry.0).unwrap(), entry.1)

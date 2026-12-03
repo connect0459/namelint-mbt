@@ -181,3 +181,21 @@ test "a configured rule exposes its id and severity" {
   assert_eq(configured.rule_id(), "single-letter-name")
   assert_eq(configured.severity(), Error)
 }
+
+///|
+test "files are ordered alphabetically, not by path length" {
+  let rule = @rule.SingleLetterName::new()
+  let diagnostics = @rule.run(
+    [
+      @declaration.Declaration::new("x", Variable, 1, 1).with_file("b.kt"),
+      @declaration.Declaration::new("y", Variable, 1, 1).with_file(
+        "a/long/path.kt",
+      ),
+      @declaration.Declaration::new("z", Variable, 1, 1).with_file("a.kt"),
+    ],
+    [@rule.Configured::new(rule, Warn)],
+  )
+  assert_eq(diagnostics.map(fn(d) { d.file() }), [
+    "a.kt", "a/long/path.kt", "b.kt",
+  ])
+}

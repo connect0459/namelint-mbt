@@ -8,7 +8,7 @@ import {
 }
 
 // Values
-pub fn collect_sources(Array[String], Array[String]) -> Collected
+pub fn collect_sources(Array[String], Array[String], gitignore? : Bool) -> Collected
 
 pub fn count_errors(Array[@rule.Diagnostic]) -> Int32
 
@@ -55,6 +55,7 @@ pub struct Options {
 pub fn Options::config_path(Self) -> String?
 pub fn Options::excludes(Self) -> Array[String]
 pub fn Options::format(Self) -> Format?
+pub fn Options::no_gitignore(Self) -> Bool
 pub fn Options::paths(Self) -> Array[String]
 pub fn Options::vocabulary_path(Self) -> String?
 

@@ -19,6 +19,7 @@ test "paths are collected with defaults for the other options" {
   assert_eq(options.config_path(), None)
   assert_eq(options.vocabulary_path(), None)
   assert_eq(options.excludes(), [])
+  assert_eq(options.no_gitignore(), false)
 }
 
 ///|
@@ -73,4 +74,9 @@ test "invalid invocations are rejected with a reason" {
   )
   assert_eq(parse(["--exclude"]) is Err("`--exclude` requires a value"), true)
   assert_eq(parse(["--config"]) is Err("`--config` requires a value"), true)
+}
+
+///|
+test "gitignore handling can be switched off" {
+  assert_eq(options_of(["--no-gitignore", "src"]).no_gitignore(), true)
 }

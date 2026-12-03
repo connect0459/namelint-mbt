@@ -20,6 +20,7 @@ pub struct Config {
 pub fn Config::empty() -> Self
 pub fn Config::exclude(Self) -> Array[String]
 pub fn Config::format(Self) -> String?
+pub fn Config::gitignore(Self) -> Bool?
 pub fn Config::parse(String) -> Self raise ConfigError
 pub fn Config::severities(Self) -> @lint.Severities
 pub fn Config::vocabulary(Self) -> @vocabulary.Vocabulary?

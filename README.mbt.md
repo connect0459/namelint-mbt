@@ -40,6 +40,7 @@ Pre-release. Eight rules run over Kotlin, Swift, and PHP through a command-line 
 | `connect0459/namelint/rule` | `Rule` trait, `Diagnostic`, `Severity`, and the built-in rules |
 | `connect0459/namelint/vocabulary` | `Vocabulary`: the project vocabulary, parsed from JSON |
 | `connect0459/namelint/config` | `Config`: the `namelint.json` configuration, parsed from JSON |
+| `connect0459/namelint/gitignore` | `Rules`: a matcher for one `.gitignore` file, following git's pattern rules |
 | `connect0459/namelint/lint` | `lint_kotlin` / `lint_swift` / `lint_php` / `lint_sources`, `default_rules`, `Severities` |
 
 ## Installation
@@ -69,7 +70,7 @@ import {
 
 ### Command line
 
-Pass files or directories. Directories are searched recursively for `.kt`, `.swift`, and `.php` files; hidden directories and `vendor`, `build`, `Pods`, `node_modules`, and `DerivedData` are skipped.
+Pass files or directories. Directories are searched recursively for `.kt`, `.swift`, and `.php` files; hidden directories, `vendor`, `build`, `Pods`, `node_modules`, `DerivedData`, and anything matched by a `.gitignore` are skipped (explicitly named files are always read).
 
 ```sh
 namelint src
@@ -89,6 +90,7 @@ Found 4 diagnostics (1 errors, 3 warnings)
 | `--format <text\|json>` | Output format; `json` prints one document with `diagnostics`, `summary`, and `errors` |
 | `--vocabulary <file>` | Vocabulary file; replaces the configured vocabulary |
 | `--exclude <name>` | Skip directories with this name (repeatable) |
+| `--no-gitignore` | Do not skip files matched by `.gitignore` files |
 
 The exit code is `1` when an `error` diagnostic is reported, `2` for a usage error or an unreadable path, and `0` otherwise. Every rule is a `warn` by default, so a plain run exits `0` until you raise a severity.
 
@@ -100,6 +102,7 @@ The exit code is `1` when an `error` diagnostic is reported, `2` for a usage err
 {
   "format": "text",
   "exclude": ["generated"],
+  "gitignore": true,
   "rules": { "abbreviation": "error", "interface-suffix": "off" },
   "languages": { "swift": { "rules": { "interface-suffix": "warn" } } },
   "vocabulary": "vocabulary.json"
@@ -168,7 +171,7 @@ Severities are set with `@lint.Severities::new(global=…, by_language=…)`; to
 
 - Identifiers come from scanners, not parsers: closure parameters, `for` / `catch` bindings, and PHP local variables are not collected.
 - Type-aware rules (`boolean-prefix`, `negated-boolean`) only see explicit type annotations.
-- `.gitignore` is not honoured by the directory walk; use `exclude`.
+- `.gitignore` handling covers the files from the repository root down to the scanned path and those found while walking; `.git/info/exclude` and the global ignore file are not read.
 
 ## Documentation
 

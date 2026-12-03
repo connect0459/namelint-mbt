@@ -142,3 +142,20 @@ test "text format and the kotlin language key are accepted" {
     Warn,
   )
 }
+
+///|
+test "gitignore handling can be configured" {
+  assert_eq(@config.Config::parse("{}").gitignore(), None)
+  assert_eq(
+    @config.Config::parse("{\"gitignore\": false}").gitignore(),
+    Some(false),
+  )
+  assert_eq(
+    @config.Config::parse("{\"gitignore\": true}").gitignore(),
+    Some(true),
+  )
+  assert_eq(
+    error_of("{\"gitignore\": \"no\"}"),
+    "`gitignore` must be true or false",
+  )
+}
