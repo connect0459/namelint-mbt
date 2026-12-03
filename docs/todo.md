@@ -1,6 +1,6 @@
 # todo - namelint
 
-Current state: **Phases 1–4 done**: seven tier A rules over Kotlin, Swift, and PHP scanners (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `rule`, `lint` packages).
+Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) over Kotlin, Swift, and PHP scanners, tunable by a project vocabulary (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `vocabulary`, `rule`, `lint` packages). Remaining: CLI and configuration file.
 
 ---
 
@@ -35,6 +35,10 @@ Current state: **Phases 1–4 done**: seven tier A rules over Kotlin, Swift, and
 - **Type annotation normalization**: `Cursor::record` maps `Bool`, `bool`, `Bool?`, `?bool`, `bool|null` to `Boolean` / `Boolean?`, so rules stay language independent. Words in an annotation keep a space between them (`some View`).
 - **Swift scope**: `let` / `var` (tuple and optional bindings), `func` (internal parameter name), `init`, `class` / `actor` / `struct` / `enum` / `protocol`, enum cases, `typealias`. Skipped: closure parameters, `for` / `catch` bindings, `associatedtype`, `subscript`, operator functions.
 - **PHP scope**: `class` / `interface` / `trait` / `enum` and cases, functions, methods, closures and arrow functions with typed parameters, properties directly in a class body, `const`. Names omit `$`. Local variables are not scanned because PHP has no declaration keyword for them.
+- **Vocabulary format**: a JSON string parsed by `Vocabulary::parse` (core `json`), so the package stays pure and reading the file is the caller's job. Sections, all optional: `synonyms` (canonical + aliases), `allowed_abbreviations`, `abbreviations` (abbreviation → spelled-out form), `acronyms`. Words are lowercased, unknown keys and a word in two synonym groups are errors.
+- **synonym**: aliases are matched as whole lowercase words and reported with the canonical word. No stemming, so `removed` is not an alias of `remove`.
+- **Vocabulary hooks**: `allowed_abbreviations` silences `abbreviation` (and wins over `abbreviations`), `abbreviations` extends its dictionary, `acronyms` extends `acronym-case`.
+- **Multi-file input**: `Declaration` and `Diagnostic` carry a file path. `lint_sources` checks the sources of one language together (consistency is never compared between languages) and applies each language's default rules unless `rules` is given. File reading stays with the future CLI.
 - **Language rule sets**: `default_rules(language)`; PHP omits `interface-suffix` because the `Interface` suffix is the PHP convention (following the language's conventions outranks the rule). Swift protocols are checked for a `Protocol` suffix by the same rule.
 
 ---
@@ -47,7 +51,7 @@ Each phase follows Red → Green → Refactor.
 - [x] **Phase 2 — First rule end to end**: single-letter names, with a minimal Kotlin scanner
 - [x] **Phase 3 — Tier A rules**: abbreviations, type metadata, boolean naming, acronym case mix, `Interface` suffix
 - [x] **Phase 4 — Swift and PHP scanners**
-- [ ] **Phase 5 — Vocabulary (tier C)**: synonym groups, allowed abbreviations
+- [x] **Phase 5 — Vocabulary (tier C)**: synonym groups, allowed abbreviations
 
 ---
 
@@ -55,6 +59,7 @@ Each phase follows Red → Green → Refactor.
 
 - Language conventions beyond `interface-suffix` (for example PHP `snake_case` versus `camelCase` names) are not modelled yet.
 - Diagnostics are grouped by rule, not sorted by position; sort when the CLI prints them.
-- Rules do not yet see scope: a name that repeats an enclosing class or a project-wide vocabulary is Phase 5 material.
+- Rules do not yet see scope (for example a method name that repeats its enclosing class).
+- Reading files, the CLI, and a configuration file for per-rule severity; native-only CLI versus pure packages on all backends.
 - Coverage goal for later packages (scanner, rules) to be agreed before implementation.
 - Targets: native only for the CLI, pure packages on all backends?
