@@ -45,6 +45,8 @@ Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) ove
 - **CLI output**: text is one `file:line:col: severity [rule] message` line per diagnostic plus a summary; JSON is a single document with `diagnostics`, `summary` and `errors` (unreadable paths), so stdout stays machine-readable. Diagnostics are ordered by file, line and column; equal positions keep rule order.
 - **CLI directory walk**: names within a directory are sorted; hidden names and `vendor`, `build`, `Pods`, `node_modules`, `DerivedData` are skipped, `--exclude` adds more. A path named explicitly is always read, even inside an excluded directory. An unreadable path is reported and does not stop the run.
 - **CLI coverage exception**: `src/cmd/namelint/main.mbt` (argument wiring) and the two `IOError` branches for directory and file reads cannot be exercised without permission-denied fixtures and stay uncovered.
+- **Tuning after a trial on real Kotlin code**: `type-metadata` exempts SCREAMING_SNAKE_CASE names (decided by the name's convention, not the declaration kind, because Kotlin `const val` is a `Variable`). The abbreviation dictionary drops `res` (ambiguous) and `dir`, `env`, `doc`, `len`, `pos`, `src` (widely known); a team can add them back through `abbreviations`.
+- **Vocabulary additions**: `allowed_names` (exact, case-sensitive identifiers that no rule reports; filtered after the rules run so they still count when `acronym-case` judges consistency) and `boolean_prefixes` (extra accepted prefixes such as `use`; the built-in list is unchanged because Naming Things recommends predicate prefixes).
 - **Language rule sets**: `default_rules(language)`; PHP omits `interface-suffix` because the `Interface` suffix is the PHP convention (following the language's conventions outranks the rule). Swift protocols are checked for a `Protocol` suffix by the same rule.
 
 ---
@@ -66,6 +68,7 @@ Each phase follows Red → Green → Refactor.
 - Language conventions beyond `interface-suffix` (for example PHP `snake_case` versus `camelCase` names) are not modelled yet.
 - Rules do not yet see scope (for example a method name that repeats its enclosing class).
 - A configuration file for per-rule severity (and `.gitignore` handling in the directory walk).
-- Trial runs on real code: tune dictionaries and decide how constants (SCREAMING_SNAKE) and platform terms are treated by `type-metadata` and `abbreviation`.
+- Trial runs on Swift and PHP code, and further tuning from them (Kotlin done once; results are kept out of the repository).
+- `interface-suffix` reports the `I` prefix that some Kotlin projects keep during migration; today the only escape is `allowed_names`.
 - Coverage goal for later packages (scanner, rules) to be agreed before implementation.
 - Targets: resolved. The `namelint` executable is built per target with the rest, and the packages (including `internal/cli`) pass the tests on all four backends.
