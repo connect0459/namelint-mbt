@@ -68,3 +68,28 @@ test "diagnostics carry the configured severity and an explanatory message" {
     "Single-letter name `x` does not say what it represents",
   )
 }
+
+///|
+struct FirstOnly {}
+
+///|
+impl @rule.Rule for FirstOnly with fn id(_) {
+  "first-only"
+}
+
+///|
+impl @rule.Rule for FirstOnly with fn check_all(_, declarations) {
+  match declarations.get(0) {
+    Some(first) => [(first, "inspected as a set")]
+    None => []
+  }
+}
+
+///|
+test "rules may inspect all declarations together" {
+  let diagnostics = @rule.run(
+    [declaration_named("a"), declaration_named("b")],
+    [@rule.Configured::new(FirstOnly::{ }, Warn)],
+  )
+  assert_eq(diagnostics.map(fn(d) { d.name() }), ["a"])
+}

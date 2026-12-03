@@ -43,7 +43,8 @@ pub impl Rule for SingleLetterName
 // Type aliases
 
 // Traits
-pub trait Rule {
+pub(open) trait Rule {
   fn id(Self) -> String
-  fn check(Self, @declaration.Declaration) -> String?
+  fn check(Self, @declaration.Declaration) -> String? = _
+  fn check_all(Self, Array[@declaration.Declaration]) -> Array[(@declaration.Declaration, String)] = _
 }

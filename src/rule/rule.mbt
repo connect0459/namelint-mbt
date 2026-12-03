@@ -17,9 +17,29 @@ pub struct Diagnostic {
 }
 
 ///|
-pub trait Rule {
+pub(open) trait Rule {
   fn id(Self) -> String
-  fn check(Self, @declaration.Declaration) -> String?
+  fn check(Self, @declaration.Declaration) -> String? = _
+  fn check_all(Self, Array[@declaration.Declaration]) -> Array[
+    (@declaration.Declaration, String),
+  ] = _
+}
+
+///|
+impl Rule with fn check(_, _) {
+  None
+}
+
+///|
+impl Rule with fn check_all(self, declarations) {
+  let violations : Array[(@declaration.Declaration, String)] = []
+  for declaration in declarations {
+    match self.check(declaration) {
+      Some(message) => violations.push((declaration, message))
+      None => ()
+    }
+  }
+  violations
 }
 
 ///|
@@ -39,23 +59,20 @@ pub fn run(
   configured : Array[Configured],
 ) -> Array[Diagnostic] {
   let diagnostics : Array[Diagnostic] = []
-  for declaration in declarations {
-    for entry in configured {
-      if entry.severity == Off {
-        continue
-      }
-      match entry.rule.check(declaration) {
-        Some(message) =>
-          diagnostics.push({
-            rule_id: entry.rule.id(),
-            severity: entry.severity,
-            message,
-            name: declaration.name().raw(),
-            line: declaration.line(),
-            column: declaration.column(),
-          })
-        None => ()
-      }
+  for entry in configured {
+    if entry.severity == Off {
+      continue
+    }
+    for pair in entry.rule.check_all(declarations) {
+      let (declaration, message) = pair
+      diagnostics.push({
+        rule_id: entry.rule.id(),
+        severity: entry.severity,
+        message,
+        name: declaration.name().raw(),
+        line: declaration.line(),
+        column: declaration.column(),
+      })
     }
   }
   diagnostics
