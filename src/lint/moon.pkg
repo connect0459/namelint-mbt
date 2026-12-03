@@ -1,6 +1,8 @@
 import {
+  "connect0459/namelint/declaration",
   "connect0459/namelint/kotlin",
   "connect0459/namelint/php",
   "connect0459/namelint/rule",
   "connect0459/namelint/swift",
+  "connect0459/namelint/vocabulary",
 }

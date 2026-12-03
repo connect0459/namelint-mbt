@@ -23,6 +23,7 @@ pub struct Declaration {
   priv line : Int32
   priv column : Int32
   priv type_annotation : String?
+  priv file : String
 }
 
 ///|
@@ -39,6 +40,7 @@ pub fn Declaration::new(
     line,
     column,
     type_annotation,
+    file: "",
   }
 }
 
@@ -65,4 +67,14 @@ pub fn Declaration::column(self : Declaration) -> Int32 {
 ///|
 pub fn Declaration::type_annotation(self : Declaration) -> String? {
   self.type_annotation
+}
+
+///|
+pub fn Declaration::file(self : Declaration) -> String {
+  self.file
+}
+
+///|
+pub fn Declaration::with_file(self : Declaration, file : String) -> Declaration {
+  { ..self, file, }
 }

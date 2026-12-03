@@ -14,6 +14,7 @@ pub struct Diagnostic {
   priv name : String
   priv line : Int32
   priv column : Int32
+  priv file : String
 }
 
 ///|
@@ -72,6 +73,7 @@ pub fn run(
         name: declaration.name().raw(),
         line: declaration.line(),
         column: declaration.column(),
+        file: declaration.file(),
       })
     }
   }
@@ -131,4 +133,9 @@ pub fn Diagnostic::line(self : Diagnostic) -> Int32 {
 ///|
 pub fn Diagnostic::column(self : Diagnostic) -> Int32 {
   self.column
+}
+
+///|
+pub fn Diagnostic::file(self : Diagnostic) -> String {
+  self.file
 }

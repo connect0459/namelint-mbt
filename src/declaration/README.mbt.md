@@ -5,5 +5,6 @@ Language-independent record of a declared name: its `Identifier`, `Kind`, 1-base
 | Item | Description |
 | :--- | :--- |
 | `Declaration::new(name, kind, line, column, type_annotation?)` | Constructor |
-| `name()` / `kind()` / `line()` / `column()` / `type_annotation()` | Accessors |
+| `name()` / `kind()` / `line()` / `column()` / `type_annotation()` / `file()` | Accessors |
+| `with_file(path)` | Copy attributed to a source file (scanners leave it empty) |
 | `Kind` | `Variable`, `Function`, `Class`, `Object`, `Interface`, `Parameter` |

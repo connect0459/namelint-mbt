@@ -109,3 +109,12 @@ test "rules may inspect all declarations together" {
   assert_eq(diagnostics.map(fn(d) { d.name() }), ["a"])
   assert_eq(@rule.Rule::check(FirstOnly::{ }, declaration_named("a")), None)
 }
+
+///|
+test "diagnostics name the file their declaration came from" {
+  let rule = @rule.SingleLetterName::new()
+  let diagnostics = @rule.run([declaration_named("x").with_file("a.kt")], [
+    @rule.Configured::new(rule, Warn),
+  ])
+  assert_eq(diagnostics[0].file(), "a.kt")
+}

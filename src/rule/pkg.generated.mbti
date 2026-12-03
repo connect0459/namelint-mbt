@@ -39,6 +39,7 @@ pub struct Diagnostic {
   // private fields
 }
 pub fn Diagnostic::column(Self) -> Int32
+pub fn Diagnostic::file(Self) -> String
 pub fn Diagnostic::line(Self) -> Int32
 pub fn Diagnostic::message(Self) -> String
 pub fn Diagnostic::name(Self) -> String

@@ -3,25 +3,35 @@ package "connect0459/namelint/lint"
 
 import {
   "connect0459/namelint/rule",
+  "connect0459/namelint/vocabulary",
+  "moonbitlang/core/debug",
 }
 
 // Values
-pub fn default_rules(Language) -> Array[@rule.Configured]
+pub fn default_rules(Language, vocabulary? : @vocabulary.Vocabulary) -> Array[@rule.Configured]
 
-pub fn lint_kotlin(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_kotlin(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
-pub fn lint_php(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_php(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
-pub fn lint_swift(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+pub fn lint_sources(Array[Source], vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+
+pub fn lint_swift(String, vocabulary? : @vocabulary.Vocabulary, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
 pub(all) enum Language {
   Kotlin
   Swift
   Php
 }
+
+pub struct Source {
+  // private fields
+}
+pub fn Source::new(String, Language, String) -> Self
 
 // Type aliases
 

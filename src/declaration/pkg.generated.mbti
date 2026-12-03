@@ -15,11 +15,13 @@ pub struct Declaration {
   // private fields
 }
 pub fn Declaration::column(Self) -> Int32
+pub fn Declaration::file(Self) -> String
 pub fn Declaration::kind(Self) -> Kind
 pub fn Declaration::line(Self) -> Int32
 pub fn Declaration::name(Self) -> @identifier.Identifier
 pub fn Declaration::new(String, Kind, Int32, Int32, type_annotation? : String) -> Self
 pub fn Declaration::type_annotation(Self) -> String?
+pub fn Declaration::with_file(Self, String) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Kind {

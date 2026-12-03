@@ -96,3 +96,95 @@ test "PHP keeps the Interface suffix that its community convention requires" {
     "1:11 interface-suffix ClockInterface",
   ])
 }
+
+///|
+fn located(diagnostics : Array[@rule.Diagnostic]) -> Array[String] {
+  diagnostics.map(fn(d) {
+    "\{d.file()}:\{d.line()}:\{d.column()} \{d.rule_id()} \{d.name()}"
+  })
+}
+
+///|
+fn vocabulary_of(text : String) -> @vocabulary.Vocabulary {
+  @vocabulary.Vocabulary::parse(text) catch {
+    Invalid(message) => abort(message)
+  }
+}
+
+///|
+test "vocabulary synonyms drive the synonym rule" {
+  let vocabulary = vocabulary_of(
+    "{\"synonyms\": [{\"canonical\": \"delete\", \"aliases\": [\"remove\"]}]}",
+  )
+  assert_eq(report(@lint.lint_kotlin("fun removeUser() {}", vocabulary~)), [
+    "1:5 synonym removeUser",
+  ])
+  assert_eq(report(@lint.lint_kotlin("fun removeUser() {}")), [])
+}
+
+///|
+test "vocabulary abbreviations are allowed or extended" {
+  let vocabulary = vocabulary_of(
+    "{\"allowed_abbreviations\": [\"msg\"], \"abbreviations\": {\"ap\": \"accountsPayable\"}}",
+  )
+  assert_eq(
+    report(@lint.lint_kotlin("val msg = 1\nval apTotal = 2", vocabulary~)),
+    ["2:5 abbreviation apTotal"],
+  )
+}
+
+///|
+test "vocabulary acronyms join the acronym rule" {
+  let vocabulary = vocabulary_of("{\"acronyms\": [\"kyc\"]}")
+  assert_eq(
+    report(@lint.lint_kotlin("class KycForm\nclass KYCResult", vocabulary~)),
+    ["2:7 acronym-case KYCResult"],
+  )
+}
+
+///|
+test "consistency is checked across the sources of one language" {
+  let sources = [
+    @lint.Source::new("a.kt", Kotlin, "class XmlParser"),
+    @lint.Source::new("b.kt", Kotlin, "class XMLWriter"),
+  ]
+  assert_eq(located(@lint.lint_sources(sources)), [
+    "b.kt:1:7 acronym-case XMLWriter",
+  ])
+}
+
+///|
+test "consistency is not compared between languages" {
+  let sources = [
+    @lint.Source::new("a.kt", Kotlin, "class XmlParser"),
+    @lint.Source::new("b.php", Php, "<?php\nclass XMLWriter {}"),
+  ]
+  assert_eq(located(@lint.lint_sources(sources)), [])
+}
+
+///|
+test "each language is linted with its own default rules" {
+  let sources = [
+    @lint.Source::new("a.kt", Kotlin, "interface ClockInterface"),
+    @lint.Source::new("b.php", Php, "<?php\ninterface ClockInterface {}"),
+    @lint.Source::new("c.swift", Swift, "var x = 1"),
+  ]
+  assert_eq(located(@lint.lint_sources(sources)), [
+    "a.kt:1:11 interface-suffix ClockInterface", "c.swift:1:5 single-letter-name x",
+  ])
+}
+
+///|
+test "explicit rules replace the default rules for every language" {
+  let rule = @rule.SingleLetterName::new()
+  let sources = [
+    @lint.Source::new("a.kt", Kotlin, "val x = 1\nval msg = 2"),
+    @lint.Source::new("b.swift", Swift, "var y = 1"),
+  ]
+  assert_eq(
+    located(
+      @lint.lint_sources(sources, rules=[@rule.Configured::new(rule, Warn)]),
+    ),
+    ["a.kt:1:5 single-letter-name x", "b.swift:1:5 single-letter-name y"],
+  )
+}
