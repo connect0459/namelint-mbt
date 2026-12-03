@@ -5,15 +5,15 @@ dependencies:
 - repo_url: moonbitlang/skills
   name: moonbit-skills
   host: github.com
-  resolved_commit: 8b9f1bad14bc62560dbe3537855379e561a4e066
-  resolved_ref: 8b9f1bad14bc62560dbe3537855379e561a4e066
-  version: 8b9f1ba
+  resolved_commit: cc5435cb236fb92b144ccd46773adfe5502a42c6
+  resolved_ref: cc5435cb236fb92b144ccd46773adfe5502a42c6
+  version: cc5435c
   package_type: marketplace_plugin
-  content_hash: sha256:cbcfd91a2bfe122bbaa76c8443874df795aac811cf051c13d0e24ae53eb24a7e
+  content_hash: sha256:2c07b1c939bf074a5d4c41824155472bf30a4c2327429576667623d5c0c83df1
   native_plugin:
     name: moonbit-skills
     root: .agents/plugins/moonbit-skills
-    fingerprint: sha256:229452e3be9f0a906c4ab22acaa8eb96d82873ca472fef34e4d0c0d481975c00
+    fingerprint: sha256:0d70656b3e98f926e87e6e22633fb136fede77d82ea662ceac982140ea7b7401
     marketplace:
       name: apm-p-cae57ab9
       path: ./.agents/plugins
