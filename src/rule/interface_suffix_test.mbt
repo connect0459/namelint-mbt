@@ -43,3 +43,19 @@ test "only interfaces are checked" {
     [],
   )
 }
+
+///|
+test "a Protocol suffix on a protocol is reported" {
+  let rule = @rule.InterfaceSuffix::new()
+  assert_eq(
+    violations(rule, [declaration_named("ParsingProtocol", kind=Protocol)]),
+    ["ParsingProtocol: Protocol name should not carry a `Protocol` suffix"],
+  )
+  assert_eq(
+    violations(rule, [
+      declaration_named("Parsing", kind=Protocol),
+      declaration_named("IParser", kind=Protocol),
+    ]),
+    [],
+  )
+}

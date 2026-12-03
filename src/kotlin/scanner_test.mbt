@@ -7,6 +7,13 @@ fn kind_name(kind : @declaration.Kind) -> String {
     Object => "Object"
     Interface => "Interface"
     Parameter => "Parameter"
+    Struct => "Struct"
+    Enum => "Enum"
+    EnumCase => "EnumCase"
+    Protocol => "Protocol"
+    Trait => "Trait"
+    Constant => "Constant"
+    TypeAlias => "TypeAlias"
   }
 }
 

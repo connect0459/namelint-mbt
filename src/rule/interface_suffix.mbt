@@ -13,11 +13,18 @@ pub impl Rule for InterfaceSuffix with fn id(_) {
 
 ///|
 pub impl Rule for InterfaceSuffix with fn check(_, declaration) {
+  let words = declaration.name().words()
+  if declaration.kind() == Protocol {
+    return if words.length() >= 2 && words[words.length() - 1] == "Protocol" {
+      Some("Protocol name should not carry a `Protocol` suffix")
+    } else {
+      None
+    }
+  }
   if declaration.kind() != Interface {
     return None
   }
   let raw = declaration.name().raw()
-  let words = declaration.name().words()
   if words.length() >= 2 && words[words.length() - 1] == "Interface" {
     return Some("Interface name should not carry an `Interface` suffix")
   }

@@ -7,6 +7,13 @@ pub(all) enum Kind {
   Object
   Interface
   Parameter
+  Struct
+  Enum
+  EnumCase
+  Protocol
+  Trait
+  Constant
+  TypeAlias
 }
 
 ///|
