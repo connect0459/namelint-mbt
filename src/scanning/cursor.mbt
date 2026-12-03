@@ -160,6 +160,21 @@ pub fn Cursor::read_type(self : Cursor, stop_words~ : Array[String]) -> String? 
 }
 
 ///|
+pub fn Cursor::preceding(
+  self : Cursor,
+  skip~ : Int32,
+  stop_at~ : Array[String],
+) -> Array[Token] {
+  let collected : Array[Token] = []
+  let mut index = self.pos - skip
+  while index >= 0 && !stop_at.contains(self.tokens[index].text) {
+    collected.push(self.tokens[index])
+    index -= 1
+  }
+  collected.rev()
+}
+
+///|
 pub fn Cursor::count(self : Cursor) -> Int32 {
   self.found.length()
 }

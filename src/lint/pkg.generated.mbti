@@ -6,15 +6,22 @@ import {
 }
 
 // Values
-pub fn default_rules() -> Array[@rule.Configured]
+pub fn default_rules(Language) -> Array[@rule.Configured]
 
 pub fn lint_kotlin(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+
+pub fn lint_php(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
 pub fn lint_swift(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
 // Errors
 
 // Types and methods
+pub(all) enum Language {
+  Kotlin
+  Swift
+  Php
+}
 
 // Type aliases
 

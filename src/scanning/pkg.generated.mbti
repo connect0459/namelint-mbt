@@ -28,6 +28,7 @@ pub fn Cursor::is_done(Self) -> Bool
 pub fn Cursor::new(Array[Token]) -> Self
 pub fn Cursor::next_is(Self, Int32, String) -> Bool
 pub fn Cursor::next_is_word(Self, Int32) -> Bool
+pub fn Cursor::preceding(Self, skip~ : Int32, stop_at~ : Array[String]) -> Array[Token]
 pub fn Cursor::read_type(Self, stop_words~ : Array[String]) -> String?
 pub fn Cursor::read_type_after(Self, String, stop_words~ : Array[String]) -> String?
 pub fn Cursor::record(Self, Token, @declaration.Kind, String?) -> Unit

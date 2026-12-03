@@ -80,3 +80,19 @@ test "Swift source is linted with the default rules" {
     "3:11 abbreviation msg", "1:10 interface-suffix ParsingProtocol", "2:5 boolean-prefix enabled",
   ])
 }
+
+///|
+test "PHP source is linted with the default rules" {
+  let source = "<?php\nfunction send(string $msg, bool $enabled) {}"
+  assert_eq(report(@lint.lint_php(source)), [
+    "2:23 abbreviation msg", "2:34 boolean-prefix enabled",
+  ])
+}
+
+///|
+test "PHP keeps the Interface suffix that its community convention requires" {
+  assert_eq(report(@lint.lint_php("<?php\ninterface ClockInterface {}")), [])
+  assert_eq(report(@lint.lint_kotlin("interface ClockInterface")), [
+    "1:11 interface-suffix ClockInterface",
+  ])
+}
