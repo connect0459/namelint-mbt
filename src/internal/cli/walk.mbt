@@ -60,8 +60,9 @@ fn visit(
     let sorted = names.to_owned()
     sorted.sort()
     for name in sorted {
-      if !is_excluded(name, excludes) {
-        visit(join(path, name), excludes, collected)
+      let child = join(path, name)
+      if !is_excluded(name, excludes) && @fs.path_exists(child) {
+        visit(child, excludes, collected)
       }
     }
   } else if language_of(path) is Some(_) {
