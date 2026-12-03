@@ -68,7 +68,9 @@ Each phase follows Red → Green → Refactor.
 - Language conventions beyond `interface-suffix` (for example PHP `snake_case` versus `camelCase` names) are not modelled yet.
 - Rules do not yet see scope (for example a method name that repeats its enclosing class).
 - A configuration file for per-rule severity (and `.gitignore` handling in the directory walk).
-- Trial runs on Swift and PHP code, and further tuning from them (Kotlin done once; results are kept out of the repository).
+- Trial runs: Kotlin and Swift done once (results are kept out of the repository); PHP is next and doubles as a robustness check of the scanner on a very large codebase. The Swift run scanned several thousand files in about two seconds and every reported position matched the source.
+- `boolean-prefix` on Swift parameters: a large share of reports are parameters whose names are dictated by framework signatures (for example `animated`), and the scanner does not track `override`. Consider exempting parameters of overriding functions, or all parameters, for Swift.
+- Swift `Protocol` suffix: the `interface-suffix` rule reports it, but some Swift codebases use it as a house convention; decide whether it should be off by default for Swift or only silenced through the vocabulary.
 - `interface-suffix` reports the `I` prefix that some Kotlin projects keep during migration; today the only escape is `allowed_names`.
 - Coverage goal for later packages (scanner, rules) to be agreed before implementation.
 - Targets: resolved. The `namelint` executable is built per target with the rest, and the packages (including `internal/cli`) pass the tests on all four backends.
