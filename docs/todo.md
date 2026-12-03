@@ -1,6 +1,6 @@
 # todo - namelint
 
-Current state: **Phases 1–3 done** (`identifier`, `declaration`, `kotlin`, `rule`, `lint` packages); seven tier A rules implemented for Kotlin.
+Current state: **Phases 1–4 done**: seven tier A rules over Kotlin, Swift, and PHP scanners (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `rule`, `lint` packages).
 
 ---
 
@@ -30,6 +30,12 @@ Current state: **Phases 1–3 done** (`identifier`, `declaration`, `kotlin`, `ru
 - **boolean-prefix / negated-boolean**: only declarations with an explicit `Boolean` annotation. Prefixes: is, has, can, should, was, will, does, did, are, have. Functions are exempt from the prefix rule (verbs such as `contains` are valid) but not from the negation rule.
 - **acronym-case**: compares all declarations passed together (file today, project once a CLI exists). The majority casing is the reference; a tie favours the first occurrence. Only camelCase and PascalCase names count, and a lowercase leading word of a camelCase name carries no style. Default rule id is `acronym-case`.
 - **Default severity**: every built-in rule is `Warn`.
+- **Kind**: extended with `Struct`, `Enum`, `EnumCase`, `Protocol`, `Trait`, `Constant`, `TypeAlias`. Swift `actor` maps to `Class`. The Kotlin scanner still reports `enum class` as `Class` and `const val` as `Variable`.
+- **Shared scanning code**: `scanning` holds `Token`, `Lexer` (position tracking, comment and string skipping) and `Cursor` (type annotation reading, bracket skipping, recording). Language packages only supply a tokenizer loop and declaration grammar.
+- **Type annotation normalization**: `Cursor::record` maps `Bool`, `bool`, `Bool?`, `?bool`, `bool|null` to `Boolean` / `Boolean?`, so rules stay language independent. Words in an annotation keep a space between them (`some View`).
+- **Swift scope**: `let` / `var` (tuple and optional bindings), `func` (internal parameter name), `init`, `class` / `actor` / `struct` / `enum` / `protocol`, enum cases, `typealias`. Skipped: closure parameters, `for` / `catch` bindings, `associatedtype`, `subscript`, operator functions.
+- **PHP scope**: `class` / `interface` / `trait` / `enum` and cases, functions, methods, closures and arrow functions with typed parameters, properties directly in a class body, `const`. Names omit `$`. Local variables are not scanned because PHP has no declaration keyword for them.
+- **Language rule sets**: `default_rules(language)`; PHP omits `interface-suffix` because the `Interface` suffix is the PHP convention (following the language's conventions outranks the rule). Swift protocols are checked for a `Protocol` suffix by the same rule.
 
 ---
 
@@ -40,13 +46,14 @@ Each phase follows Red → Green → Refactor.
 - [x] **Phase 1 — Word splitting**: `Identifier` value object, camel / snake / acronym splitting
 - [x] **Phase 2 — First rule end to end**: single-letter names, with a minimal Kotlin scanner
 - [x] **Phase 3 — Tier A rules**: abbreviations, type metadata, boolean naming, acronym case mix, `Interface` suffix
-- [ ] **Phase 4 — Swift and PHP scanners**
+- [x] **Phase 4 — Swift and PHP scanners**
 - [ ] **Phase 5 — Vocabulary (tier C)**: synonym groups, allowed abbreviations
 
 ---
 
 ## Open
 
+- Language conventions beyond `interface-suffix` (for example PHP `snake_case` versus `camelCase` names) are not modelled yet.
 - Diagnostics are grouped by rule, not sorted by position; sort when the CLI prints them.
 - Rules do not yet see scope: a name that repeats an enclosing class or a project-wide vocabulary is Phase 5 material.
 - Coverage goal for later packages (scanner, rules) to be agreed before implementation.
