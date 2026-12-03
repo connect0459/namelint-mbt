@@ -1,0 +1,102 @@
+///|
+fn run_captured(args : Array[String]) -> (Int32, String) {
+  let lines : Array[String] = []
+  let code = @cli.run_to(["namelint", ..args], fn(line) { lines.push(line) })
+  (code, lines.join("\n"))
+}
+
+///|
+test "help prints usage and succeeds" {
+  let (code, output) = run_captured(["--help"])
+  assert_eq(code, 0)
+  assert_eq(output.has_prefix("Usage: namelint"), true)
+}
+
+///|
+test "a usage error is reported with the usage hint and exit code 2" {
+  let (code, output) = run_captured([])
+  assert_eq(code, 2)
+  assert_eq(output.has_prefix("namelint: No paths given"), true)
+  assert_eq(output.contains("Usage: namelint"), true)
+}
+
+///|
+test "linting a directory reports diagnostics in file order and exits 0 for warnings" {
+  let root = fixture()
+  let (code, output) = run_captured([root])
+  assert_eq(code, 0)
+  let lines = output.split("\n").map(fn(line) { line.to_owned() }).collect()
+  assert_eq(lines.length(), 3)
+  assert_eq(
+    lines[0].has_prefix("\{root}/src/Main.kt:1:5: warn [single-letter-name]"),
+    true,
+  )
+  assert_eq(
+    lines[1].has_prefix("\{root}/src/View.swift:1:5: warn [single-letter-name]"),
+    true,
+  )
+  assert_eq(lines[2], "Found 2 diagnostics (0 errors, 2 warnings)")
+  remove_all(root)
+}
+
+///|
+test "JSON output is a single document" {
+  let root = fixture()
+  let (code, output) = run_captured(["--format=json", root])
+  assert_eq(code, 0)
+  let json = @json.parse(output)
+  assert_eq(number_of(object_of(object_of(json)["summary"])["total"]), 2.0)
+  remove_all(root)
+}
+
+///|
+test "a vocabulary file tunes the rules" {
+  let root = fixture()
+  write(root + "/vocab.json", "{\"allowed_abbreviations\": [\"x\"]}")
+  write(root + "/src/Names.kt", "fun removeUser() {}\n")
+  write(
+    root + "/synonyms.json",
+    "{\"synonyms\": [{\"canonical\": \"delete\", \"aliases\": [\"remove\"]}]}",
+  )
+  let (code, output) = run_captured([
+    "--vocabulary",
+    root + "/synonyms.json",
+    root + "/src/Names.kt",
+  ])
+  assert_eq(code, 0)
+  assert_eq(output.contains("[synonym]"), true)
+  remove_all(root)
+}
+
+///|
+test "an unreadable or invalid vocabulary is a usage error" {
+  let root = fixture()
+  let (missing_code, missing) = run_captured(["--vocabulary=nope.json", root])
+  assert_eq(missing_code, 2)
+  assert_eq(missing.has_prefix("namelint: nope.json: "), true)
+  write(root + "/bad.json", "{\"unknown\": 1}")
+  let (bad_code, bad) = run_captured(["--vocabulary", root + "/bad.json", root])
+  assert_eq(bad_code, 2)
+  assert_eq(bad.contains("Unknown key `unknown`"), true)
+  remove_all(root)
+}
+
+///|
+test "unreadable paths are reported and make the run fail" {
+  let (code, output) = run_captured(["no_such_path_here"])
+  assert_eq(code, 2)
+  assert_eq(output.contains("namelint: no_such_path_here: "), true)
+}
+
+///|
+test "exit codes distinguish errors, read failures and clean runs" {
+  let rule = @rule.SingleLetterName::new()
+  let errors = @lint.lint_kotlin("val x = 1", rules=[
+    @rule.Configured::new(rule, Error),
+  ])
+  let warnings = @lint.lint_kotlin("val x = 1")
+  assert_eq(@cli.exit_code(errors, []), 1)
+  assert_eq(@cli.exit_code(warnings, []), 0)
+  assert_eq(@cli.exit_code(warnings, ["unreadable"]), 2)
+  assert_eq(@cli.exit_code(errors, ["unreadable"]), 1)
+}

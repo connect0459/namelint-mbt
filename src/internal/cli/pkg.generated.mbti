@@ -1,0 +1,60 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/internal/cli"
+
+import {
+  "connect0459/namelint/lint",
+  "connect0459/namelint/rule",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn collect_sources(Array[String], Array[String]) -> Collected
+
+pub fn count_errors(Array[@rule.Diagnostic]) -> Int32
+
+pub fn exit_code(Array[@rule.Diagnostic], Array[String]) -> Int32
+
+pub fn format_json(Array[@rule.Diagnostic], Array[String]) -> String
+
+pub fn format_text(Array[@rule.Diagnostic], Array[String]) -> String
+
+pub fn is_excluded(String, Array[String]) -> Bool
+
+pub fn language_of(String) -> @lint.Language?
+
+pub fn parse_args(Array[String]) -> Result[Command, String]
+
+pub fn run_to(Array[String], (String) -> Unit) -> Int32
+
+pub fn severity_name(@rule.Severity) -> String
+
+// Errors
+
+// Types and methods
+pub struct Collected {
+  sources : Array[(String, String)]
+  errors : Array[String]
+}
+
+pub enum Command {
+  Help
+  Run(Options)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Format {
+  Text
+  Json
+}
+
+pub struct Options {
+  // private fields
+}
+pub fn Options::excludes(Self) -> Array[String]
+pub fn Options::format(Self) -> Format
+pub fn Options::paths(Self) -> Array[String]
+pub fn Options::vocabulary_path(Self) -> String?
+
+// Type aliases
+
+// Traits

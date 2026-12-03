@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/env",
+  "connect0459/namelint/internal/cli",
+}
+
+pkgtype(kind: "executable")

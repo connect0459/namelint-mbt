@@ -24,3 +24,7 @@ keywords = [ "linter", "naming", "kotlin", "swift", "php" ]
 description = "A naming linter for Kotlin, Swift, and PHP, based on the principles of Naming Things"
 
 source = "src"
+
+import {
+  "moonbitlang/x@0.5.9",
+}
