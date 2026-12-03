@@ -43,16 +43,26 @@ let builtin_abbreviations : Array[(String, String)] = [
 ///|
 pub struct Abbreviation {
   priv dictionary : Array[(String, String)]
+  priv allowed : Array[String]
 }
 
 ///|
-pub fn Abbreviation::new(extra~ : Array[(String, String)] = []) -> Abbreviation {
-  { dictionary: builtin_abbreviations + extra, }
+pub fn Abbreviation::new(
+  extra~ : Array[(String, String)] = [],
+  allowed~ : Array[String] = [],
+) -> Abbreviation {
+  {
+    dictionary: builtin_abbreviations + extra,
+    allowed: allowed.map(fn(word) { word.to_lower() }),
+  }
 }
 
 ///|
 fn Abbreviation::expansion(self : Abbreviation, word : String) -> String? {
   let lower = word.to_lower()
+  if self.allowed.contains(lower) {
+    return None
+  }
   for entry in self.dictionary {
     if entry.0 == lower {
       return Some(entry.1)

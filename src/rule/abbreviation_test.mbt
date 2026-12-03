@@ -48,3 +48,20 @@ test "callers can extend the abbreviation dictionary" {
     "apTotal: Abbreviation `ap` should be spelled out as `accountsPayable`",
   ])
 }
+
+///|
+test "allowed abbreviations are accepted even when the dictionary knows them" {
+  let rule = @rule.Abbreviation::new(allowed=["Msg"])
+  assert_eq(violations(rule, [declaration_named("msg")]), [])
+  assert_eq(violations(rule, [declaration_named("org")]), [
+    "org: Abbreviation `org` should be spelled out as `organization`",
+  ])
+}
+
+///|
+test "an allowed abbreviation overrides an extra dictionary entry" {
+  let rule = @rule.Abbreviation::new(extra=[("ap", "accountsPayable")], allowed=[
+    "ap",
+  ])
+  assert_eq(violations(rule, [declaration_named("ap")]), [])
+}

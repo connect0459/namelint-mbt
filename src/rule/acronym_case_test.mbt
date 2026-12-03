@@ -93,3 +93,18 @@ test "an upper-case majority makes capitalized acronyms the exception" {
     ],
   )
 }
+
+///|
+test "extra acronyms extend the built-in list" {
+  let rule = @rule.AcronymCase::new(extra=["kyc"])
+  assert_eq(
+    violations(
+      rule,
+      classes(["KycForm", "KYCResult", "XmlParser", "XMLWriter"]),
+    ),
+    [
+      "XMLWriter: Acronym casing is inconsistent: `XML` here, but `Xml` is used elsewhere",
+      "KYCResult: Acronym casing is inconsistent: `KYC` here, but `Kyc` is used elsewhere",
+    ],
+  )
+}

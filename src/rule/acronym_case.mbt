@@ -27,8 +27,9 @@ pub struct AcronymCase {
 ///|
 pub fn AcronymCase::new(
   acronyms~ : Array[String] = builtin_acronyms,
+  extra~ : Array[String] = [],
 ) -> AcronymCase {
-  { acronyms: acronyms.map(fn(word) { word.to_lower() }), }
+  { acronyms: (acronyms + extra).map(fn(word) { word.to_lower() }), }
 }
 
 ///|

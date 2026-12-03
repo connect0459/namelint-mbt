@@ -15,13 +15,13 @@ pub fn run(Array[@declaration.Declaration], Array[Configured]) -> Array[Diagnost
 pub struct Abbreviation {
   // private fields
 }
-pub fn Abbreviation::new(extra? : Array[(String, String)]) -> Self
+pub fn Abbreviation::new(extra? : Array[(String, String)], allowed? : Array[String]) -> Self
 pub impl Rule for Abbreviation
 
 pub struct AcronymCase {
   // private fields
 }
-pub fn AcronymCase::new(acronyms? : Array[String]) -> Self
+pub fn AcronymCase::new(acronyms? : Array[String], extra? : Array[String]) -> Self
 pub impl Rule for AcronymCase
 
 pub struct BooleanPrefix {
@@ -68,6 +68,12 @@ pub struct SingleLetterName {
 }
 pub fn SingleLetterName::new(allowed? : Array[String]) -> Self
 pub impl Rule for SingleLetterName
+
+pub struct Synonym {
+  // private fields
+}
+pub fn Synonym::new(Array[(String, Array[String])]) -> Self
+pub impl Rule for Synonym
 
 pub struct TypeMetadata {
   // private fields
