@@ -12,6 +12,12 @@ pub fn run(Array[@declaration.Declaration], Array[Configured]) -> Array[Diagnost
 // Errors
 
 // Types and methods
+pub struct Abbreviation {
+  // private fields
+}
+pub fn Abbreviation::new(extra? : Array[(String, String)]) -> Self
+pub impl Rule for Abbreviation
+
 pub struct Configured {
   // private fields
 }

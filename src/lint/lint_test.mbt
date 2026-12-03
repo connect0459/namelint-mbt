@@ -36,3 +36,10 @@ test "callers can supply their own rule configuration" {
   assert_eq(report(diagnostics), ["2:5 single-letter-name y"])
   assert_eq(diagnostics[0].severity(), Error)
 }
+
+///|
+test "default rules report abbreviated Kotlin names" {
+  assert_eq(report(@lint.lint_kotlin("fun send(msg: String) {}")), [
+    "1:10 abbreviation msg",
+  ])
+}

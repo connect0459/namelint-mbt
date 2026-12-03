@@ -2,8 +2,23 @@
 fn declaration_named(
   name : String,
   kind~ : @declaration.Kind = Variable,
+  type_annotation? : String,
 ) -> @declaration.Declaration {
-  @declaration.Declaration::new(name, kind, 3, 7)
+  match type_annotation {
+    Some(t) =>
+      @declaration.Declaration::new(name, kind, 3, 7, type_annotation=t)
+    None => @declaration.Declaration::new(name, kind, 3, 7)
+  }
+}
+
+///|
+fn violations(
+  rule : &@rule.Rule,
+  declarations : Array[@declaration.Declaration],
+) -> Array[String] {
+  @rule.run(declarations, [@rule.Configured::new(rule, Warn)]).map(fn(d) {
+    "\{d.name()}: \{d.message()}"
+  })
 }
 
 ///|
@@ -92,4 +107,5 @@ test "rules may inspect all declarations together" {
     [@rule.Configured::new(FirstOnly::{ }, Warn)],
   )
   assert_eq(diagnostics.map(fn(d) { d.name() }), ["a"])
+  assert_eq(@rule.Rule::check(FirstOnly::{ }, declaration_named("a")), None)
 }

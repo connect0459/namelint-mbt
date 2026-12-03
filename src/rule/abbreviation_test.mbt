@@ -1,0 +1,50 @@
+///|
+test "abbreviated words are reported with their full form" {
+  let rule = @rule.Abbreviation::new()
+  assert_eq(violations(rule, [declaration_named("org")]), [
+    "org: Abbreviation `org` should be spelled out as `organization`",
+  ])
+}
+
+///|
+test "abbreviations inside compound names are found in any casing style" {
+  let rule = @rule.Abbreviation::new()
+  assert_eq(
+    violations(rule, [
+      declaration_named("userMsg"),
+      declaration_named("ERR_MSG"),
+      declaration_named("BtnLabel", kind=Class),
+    ]),
+    [
+      "userMsg: Abbreviation `Msg` should be spelled out as `message`", "ERR_MSG: Abbreviation `ERR` should be spelled out as `error`, Abbreviation `MSG` should be spelled out as `message`",
+      "BtnLabel: Abbreviation `Btn` should be spelled out as `button`",
+    ],
+  )
+}
+
+///|
+test "widely known abbreviations are accepted" {
+  let rule = @rule.Abbreviation::new()
+  assert_eq(
+    violations(rule, [
+      declaration_named("url"),
+      declaration_named("userId"),
+      declaration_named("HttpClient", kind=Class),
+    ]),
+    [],
+  )
+}
+
+///|
+test "names made of full words are accepted" {
+  let rule = @rule.Abbreviation::new()
+  assert_eq(violations(rule, [declaration_named("organization")]), [])
+}
+
+///|
+test "callers can extend the abbreviation dictionary" {
+  let rule = @rule.Abbreviation::new(extra=[("ap", "accountsPayable")])
+  assert_eq(violations(rule, [declaration_named("apTotal")]), [
+    "apTotal: Abbreviation `ap` should be spelled out as `accountsPayable`",
+  ])
+}
