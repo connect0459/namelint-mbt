@@ -18,6 +18,12 @@ pub struct Abbreviation {
 pub fn Abbreviation::new(extra? : Array[(String, String)]) -> Self
 pub impl Rule for Abbreviation
 
+pub struct BooleanPrefix {
+  // private fields
+}
+pub fn BooleanPrefix::new(prefixes? : Array[String]) -> Self
+pub impl Rule for BooleanPrefix
+
 pub struct Configured {
   // private fields
 }
@@ -37,6 +43,12 @@ pub struct InterfaceSuffix {
 }
 pub fn InterfaceSuffix::new() -> Self
 pub impl Rule for InterfaceSuffix
+
+pub struct NegatedBoolean {
+  // private fields
+}
+pub fn NegatedBoolean::new(negations? : Array[String]) -> Self
+pub impl Rule for NegatedBoolean
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Severity {

@@ -58,3 +58,11 @@ test "default rules report Kotlin interfaces named after the I prefix convention
     "1:11 interface-suffix IParser",
   ])
 }
+
+///|
+test "default rules report Boolean names that lack a prefix or are negated" {
+  let source = "val status: Boolean = true\nval isNotReady: Boolean = false"
+  assert_eq(report(@lint.lint_kotlin(source)), [
+    "1:5 boolean-prefix status", "2:5 negated-boolean isNotReady",
+  ])
+}
