@@ -1,0 +1,1 @@
+# namelint-mbt
