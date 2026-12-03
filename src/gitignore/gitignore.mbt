@@ -301,3 +301,30 @@ pub fn Rules::verdict(
   }
   result
 }
+
+///|
+pub fn Rules::verdict_in_tree(self : Rules, path : String) -> Verdict {
+  let parts : Array[String] = []
+  for part in path.split("/") {
+    if !part.is_empty() {
+      parts.push(part.to_owned())
+    }
+  }
+  let mut result = NoMatch
+  for length in 1..<=parts.length() {
+    let prefix = parts[:length]
+      .iter()
+      .fold(init="", fn(acc, part) {
+        if acc.is_empty() {
+          part
+        } else {
+          acc + "/" + part
+        }
+      })
+    match self.verdict(prefix, is_dir=length < parts.length()) {
+      NoMatch => ()
+      decided => result = decided
+    }
+  }
+  result
+}

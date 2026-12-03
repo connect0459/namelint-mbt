@@ -110,3 +110,40 @@ test "degenerate patterns and empty paths match nothing" {
   assert_eq(verdict("*", ""), NoMatch)
   assert_eq(verdict("*", "/"), NoMatch)
 }
+
+///|
+fn in_tree(patterns : String, path : String) -> @gitignore.Verdict {
+  @gitignore.Rules::parse(patterns).verdict_in_tree(path)
+}
+
+///|
+test "a directory pattern decides for everything below it" {
+  assert_eq(in_tree("spec/", "src/spec/a.kt"), Ignored)
+  assert_eq(in_tree("spec/", "src/spec/deep/er/a.kt"), Ignored)
+  assert_eq(in_tree("spec/", "src/main/a.kt"), NoMatch)
+  assert_eq(in_tree("/spec/", "src/spec/a.kt"), NoMatch)
+}
+
+///|
+test "a file pattern decides for the file itself" {
+  assert_eq(in_tree("*Spec.kt", "src/FooSpec.kt"), Ignored)
+  assert_eq(in_tree("*Spec.kt", "src/Foo.kt"), NoMatch)
+}
+
+///|
+test "the deepest decided level wins so exceptions can be carved out" {
+  assert_eq(in_tree("spec/\n!spec/helpers/", "spec/helpers/a.kt"), Allowed)
+  assert_eq(in_tree("spec/\n!spec/helpers/", "spec/other/a.kt"), Ignored)
+  assert_eq(in_tree("spec/**\n!spec/helpers/**", "spec/helpers/a.kt"), Allowed)
+  assert_eq(
+    in_tree("**/tests/**\n!legacy/tests/**", "legacy/tests/a.kt"),
+    Allowed,
+  )
+  assert_eq(in_tree("**/tests/**\n!legacy/tests/**", "new/tests/a.kt"), Ignored)
+}
+
+///|
+test "a path with no decision at any level has no verdict" {
+  assert_eq(in_tree("", "a/b/c.kt"), NoMatch)
+  assert_eq(in_tree("x/", ""), NoMatch)
+}
