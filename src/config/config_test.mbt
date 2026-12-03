@@ -159,3 +159,32 @@ test "gitignore handling can be configured" {
     "`gitignore` must be true or false",
   )
 }
+
+///|
+test "test path patterns can be configured" {
+  assert_eq(@config.Config::parse("{}").tests(), [])
+  assert_eq(
+    @config.Config::parse("{\"tests\": [\"**/spec/**\", \"!legacy/tests/**\"]}").tests(),
+    ["**/spec/**", "!legacy/tests/**"],
+  )
+}
+
+///|
+test "test path patterns must be non-empty single-line strings" {
+  assert_eq(
+    error_of("{\"tests\": \"spec\"}"),
+    "`tests` must be an array of non-empty patterns",
+  )
+  assert_eq(
+    error_of("{\"tests\": [1]}"),
+    "`tests` must be an array of non-empty patterns",
+  )
+  assert_eq(
+    error_of("{\"tests\": [\"\"]}"),
+    "`tests` must be an array of non-empty patterns",
+  )
+  assert_eq(
+    error_of("{\"tests\": [\"a\\nb\"]}"),
+    "`tests` must be an array of non-empty patterns",
+  )
+}

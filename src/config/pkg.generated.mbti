@@ -23,6 +23,7 @@ pub fn Config::format(Self) -> String?
 pub fn Config::gitignore(Self) -> Bool?
 pub fn Config::parse(String) -> Self raise ConfigError
 pub fn Config::severities(Self) -> @lint.Severities
+pub fn Config::tests(Self) -> Array[String]
 pub fn Config::vocabulary(Self) -> @vocabulary.Vocabulary?
 pub fn Config::vocabulary_path(Self) -> String?
 

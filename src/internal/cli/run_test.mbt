@@ -285,3 +285,22 @@ test "gitignore applies to a run unless it is switched off by flag or configurat
   )
   remove_all(root)
 }
+
+///|
+test "configured test patterns relax parameter rules in a run" {
+  let root = fixture()
+  @fs.create_dir(root + "/src/spec") catch {
+    _ => abort("cannot create fixture")
+  }
+  write(root + "/src/spec/Check.kt", "fun check(expected: Boolean) {}\n")
+  let (_, without) = run_captured([root + "/src/spec/Check.kt"])
+  assert_eq(without.contains("[boolean-prefix]"), true)
+  write(root + "/namelint.json", "{\"tests\": [\"**/spec/**\"]}")
+  let (_, with_tests) = run_captured([
+    "--config",
+    root + "/namelint.json",
+    root + "/src/spec/Check.kt",
+  ])
+  assert_eq(with_tests, "No diagnostics")
+  remove_all(root)
+}

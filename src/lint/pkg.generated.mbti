@@ -41,6 +41,7 @@ pub struct Source {
   // private fields
 }
 pub fn Source::new(String, Language, String) -> Self
+pub fn Source::with_test(Self, Bool) -> Self
 
 // Type aliases
 

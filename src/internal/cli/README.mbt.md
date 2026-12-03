@@ -9,6 +9,7 @@ Command-line logic behind the `namelint` executable (`src/cmd/namelint`); the ex
 | `collect_sources(paths, excludes, gitignore?)` | Walks directories in alphabetical name order and reads `.kt`, `.swift` and `.php` files, honouring `.gitignore`; unreadable paths are collected, not fatal |
 | `format_text` / `format_json` | Text lines with a summary, or one JSON document (`diagnostics`, `summary`, `errors`) |
 | `exit_code(diagnostics, errors)` | `1` if any error diagnostic, `2` if a path could not be read, else `0` |
+| `is_test_source(path, rules, base)` | Built-in test-code rules plus the configured `tests` patterns, applied to the path relative to the configuration file's directory |
 | `run_to(args, out)` | The whole run with output sent to `out` |
 
 Configuration comes from `--config FILE`, or `./namelint.json` when it exists (no upward search). Command-line `--format` and `--vocabulary` replace the configured values; `--exclude` adds to the configured excludes. A configuration problem is a usage error (exit code 2).

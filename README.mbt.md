@@ -103,11 +103,14 @@ The exit code is `1` when an `error` diagnostic is reported, `2` for a usage err
   "format": "text",
   "exclude": ["generated"],
   "gitignore": true,
+  "tests": ["**/spec/**", "!legacy/tests/**"],
   "rules": { "abbreviation": "error", "interface-suffix": "off" },
   "languages": { "swift": { "rules": { "interface-suffix": "warn" } } },
   "vocabulary": "vocabulary.json"
 }
 ```
+
+`tests` lists `.gitignore`-style patterns, relative to the configuration file, that add to the built-in test-code rules (directories named `test`, `tests`, `Tests`, `androidTest` or ending in `Tests`, files ending in `Test` or `Tests`); a `!` pattern removes code from them. In test code, parameters are not checked by `boolean-prefix` and `single-letter-name`.
 
 Unknown keys, rule ids, and languages are errors, so a typo cannot silently disable a rule.
 

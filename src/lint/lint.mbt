@@ -190,6 +190,11 @@ pub fn Source::new(path : String, language : Language, text : String) -> Source 
 }
 
 ///|
+pub fn Source::with_test(self : Source, in_test : Bool) -> Source {
+  { ..self, in_test, }
+}
+
+///|
 pub fn is_test_path(path : String) -> Bool {
   let segments = path
     .split("/")

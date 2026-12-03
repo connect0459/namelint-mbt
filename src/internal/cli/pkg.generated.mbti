@@ -2,12 +2,16 @@
 package "connect0459/namelint/internal/cli"
 
 import {
+  "connect0459/namelint/config",
+  "connect0459/namelint/gitignore",
   "connect0459/namelint/lint",
   "connect0459/namelint/rule",
   "moonbitlang/core/debug",
 }
 
 // Values
+pub fn absolute_path(String) -> String
+
 pub fn collect_sources(Array[String], Array[String], gitignore? : Bool) -> Collected
 
 pub fn count_errors(Array[@rule.Diagnostic]) -> Int32
@@ -20,6 +24,8 @@ pub fn format_text(Array[@rule.Diagnostic], Array[String]) -> String
 
 pub fn is_excluded(String, Array[String]) -> Bool
 
+pub fn is_test_source(String, @gitignore.Rules?, String) -> Bool
+
 pub fn language_of(String) -> @lint.Language?
 
 pub fn parse_args(Array[String]) -> Result[Command, String]
@@ -29,6 +35,8 @@ pub fn resolve_relative(String, String) -> String
 pub fn run_to(Array[String], (String) -> Unit) -> Int32
 
 pub fn severity_name(@rule.Severity) -> String
+
+pub fn test_rules(@config.Config, String) -> (@gitignore.Rules?, String)
 
 // Errors
 

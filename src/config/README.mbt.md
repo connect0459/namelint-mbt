@@ -16,6 +16,7 @@ The `namelint.json` configuration file, parsed from a JSON string. Reading the f
 | :--- | :--- |
 | `format` | Default output format, `text` or `json` |
 | `exclude` | Directory names skipped while walking |
+| `tests` | `.gitignore`-style patterns, relative to the configuration file's directory, that add test code to the built-in rules (`test` / `tests` / `Tests` / `androidTest` / `…Tests` directories, `…Test` / `…Tests` files); a `!` pattern removes code from them. Test code gets relaxed parameter rules |
 | `gitignore` | `false` to stop honouring `.gitignore` files (default `true`; `--no-gitignore` does the same) |
 | `vocabulary` | A path to a vocabulary file, or the vocabulary object itself (see the `vocabulary` package) |
 | `rules` | Severity per rule id: `error`, `warn` or `off` |

@@ -8,6 +8,7 @@ pub struct Config {
   priv format : String?
   priv exclude : Array[String]
   priv gitignore : Bool?
+  priv tests : Array[String]
   priv vocabulary_path : String?
   priv vocabulary : @vocabulary.Vocabulary?
   priv severities : @lint.Severities
@@ -19,6 +20,7 @@ pub fn Config::empty() -> Config {
     format: None,
     exclude: [],
     gitignore: None,
+    tests: [],
     vocabulary_path: None,
     vocabulary: None,
     severities: @lint.Severities::new(),
@@ -38,6 +40,11 @@ pub fn Config::exclude(self : Config) -> Array[String] {
 ///|
 pub fn Config::gitignore(self : Config) -> Bool? {
   self.gitignore
+}
+
+///|
+pub fn Config::tests(self : Config) -> Array[String] {
+  self.tests.copy()
 }
 
 ///|
@@ -148,6 +155,7 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
   let mut format : String? = None
   let mut exclude : Array[String] = []
   let mut gitignore : Bool? = None
+  let mut tests : Array[String] = []
   let mut vocabulary_path : String? = None
   let mut vocabulary : @vocabulary.Vocabulary? = None
   let mut global : Array[(String, @rule.Severity)] = []
@@ -161,6 +169,17 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
           _ => raise Invalid("`format` must be \"text\" or \"json\"")
         }
       "exclude" => exclude = strings(value, key)
+      "tests" => {
+        let patterns = strings(value, key) catch {
+          _ => raise Invalid("`tests` must be an array of non-empty patterns")
+        }
+        if patterns
+          .iter()
+          .any(fn(pattern) { pattern.is_empty() || pattern.contains("\n") }) {
+          raise Invalid("`tests` must be an array of non-empty patterns")
+        }
+        tests = patterns
+      }
       "gitignore" =>
         match value {
           True => gitignore = Some(true)
@@ -188,6 +207,7 @@ pub fn Config::parse(text : String) -> Config raise ConfigError {
     format,
     exclude,
     gitignore,
+    tests,
     vocabulary_path,
     vocabulary,
     severities: @lint.Severities::new(global~, by_language~),

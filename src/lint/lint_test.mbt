@@ -334,3 +334,16 @@ test "a narrowed synonym group only reports leading words of functions" {
     "1:5 synonym displayList",
   ])
 }
+
+///|
+test "a source can be marked as test or production code explicitly" {
+  let source = "fun check(expected: Boolean) {}"
+  let marked = @lint.Source::new("src/main/Check.kt", Kotlin, source).with_test(
+    true,
+  )
+  assert_eq(located(@lint.lint_sources([marked])), [])
+  let unmarked = @lint.Source::new("src/test/CheckTest.kt", Kotlin, source).with_test(
+    false,
+  )
+  assert_eq(located(@lint.lint_sources([unmarked])).length(), 1)
+}

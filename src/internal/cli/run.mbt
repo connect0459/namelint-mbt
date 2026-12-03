@@ -141,8 +141,11 @@ pub fn run_to(args : Array[String], out : (String) -> Unit) -> Int32 {
     config.exclude() + options.excludes,
     gitignore=!options.no_gitignore && config.gitignore().unwrap_or(true),
   )
+  let (rules, base) = test_rules(config, config_path)
   let sources = collected.sources.map(fn(entry) {
-    @lint.Source::new(entry.0, language_of(entry.0).unwrap(), entry.1)
+    @lint.Source::new(entry.0, language_of(entry.0).unwrap(), entry.1).with_test(
+      is_test_source(entry.0, rules, base),
+    )
   })
   let diagnostics = @lint.lint_sources(
     sources,
