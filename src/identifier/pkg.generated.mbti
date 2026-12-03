@@ -1,0 +1,35 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/identifier"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Convention {
+  Lowercase
+  Uppercase
+  Camel
+  Pascal
+  Snake
+  ScreamingSnake
+  Mixed
+}
+
+pub struct Identifier {
+  // private fields
+}
+pub fn Identifier::convention(Self) -> Convention
+pub fn Identifier::lower_words(Self) -> Array[String]
+pub fn Identifier::new(String) -> Self
+pub fn Identifier::raw(Self) -> String
+pub fn Identifier::words(Self) -> Array[String]
+
+// Type aliases
+
+// Traits
