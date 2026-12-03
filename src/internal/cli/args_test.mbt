@@ -15,7 +15,8 @@ fn options_of(args : Array[String]) -> @cli.Options {
 test "paths are collected with defaults for the other options" {
   let options = options_of(["src", "app"])
   assert_eq(options.paths(), ["src", "app"])
-  assert_eq(options.format(), Text)
+  assert_eq(options.format(), None)
+  assert_eq(options.config_path(), None)
   assert_eq(options.vocabulary_path(), None)
   assert_eq(options.excludes(), [])
 }
@@ -26,11 +27,19 @@ test "options accept both the equals and the separate-value spellings" {
     "--format=json", "--vocabulary", "vocab.json", "--exclude=generated", "--exclude",
     "legacy", "src",
   ])
-  assert_eq(options.format(), Json)
+  assert_eq(options.format(), Some(Json))
   assert_eq(options.vocabulary_path(), Some("vocab.json"))
   assert_eq(options.excludes(), ["generated", "legacy"])
   assert_eq(options.paths(), ["src"])
-  assert_eq(options_of(["--format", "text", "src"]).format(), Text)
+  assert_eq(options_of(["--format", "text", "src"]).format(), Some(Text))
+  assert_eq(
+    options_of(["--config=c.json", "src"]).config_path(),
+    Some("c.json"),
+  )
+  assert_eq(
+    options_of(["--config", "d.json", "src"]).config_path(),
+    Some("d.json"),
+  )
   assert_eq(
     options_of(["--vocabulary=v.json", "src"]).vocabulary_path(),
     Some("v.json"),
@@ -63,4 +72,5 @@ test "invalid invocations are rejected with a reason" {
     true,
   )
   assert_eq(parse(["--exclude"]) is Err("`--exclude` requires a value"), true)
+  assert_eq(parse(["--config"]) is Err("`--config` requires a value"), true)
 }

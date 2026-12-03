@@ -8,7 +8,8 @@ pub(all) enum Format {
 ///|
 pub struct Options {
   priv paths : Array[String]
-  priv format : Format
+  priv format : Format?
+  priv config_path : String?
   priv vocabulary_path : String?
   priv excludes : Array[String]
 }
@@ -19,8 +20,13 @@ pub fn Options::paths(self : Options) -> Array[String] {
 }
 
 ///|
-pub fn Options::format(self : Options) -> Format {
+pub fn Options::format(self : Options) -> Format? {
   self.format
+}
+
+///|
+pub fn Options::config_path(self : Options) -> String? {
+  self.config_path
 }
 
 ///|
@@ -64,7 +70,8 @@ pub fn parse_args(args : Array[String]) -> Result[Command, String] {
 fn parse_command(args : Array[String]) -> Command raise CliError {
   let paths : Array[String] = []
   let excludes : Array[String] = []
-  let mut format = Text
+  let mut format : Format? = None
+  let mut config_path : String? = None
   let mut vocabulary_path : String? = None
   let mut flags_done = false
   let mut i = 1
@@ -95,7 +102,11 @@ fn parse_command(args : Array[String]) -> Command raise CliError {
     } else if arg == "--format" || arg.has_prefix("--format=") {
       let (value, next) = value_of("--format", arg, i)
       i = next
-      format = parse_format(value)
+      format = Some(parse_format(value))
+    } else if arg == "--config" || arg.has_prefix("--config=") {
+      let (value, next) = value_of("--config", arg, i)
+      i = next
+      config_path = Some(value)
     } else if arg == "--vocabulary" || arg.has_prefix("--vocabulary=") {
       let (value, next) = value_of("--vocabulary", arg, i)
       i = next
@@ -111,5 +122,5 @@ fn parse_command(args : Array[String]) -> Command raise CliError {
   if paths.is_empty() {
     raise CliError("No paths given")
   }
-  Run({ paths, format, vocabulary_path, excludes, })
+  Run({ paths, format, config_path, vocabulary_path, excludes, })
 }

@@ -7,8 +7,10 @@ let usage : String =
   #|Pods, node_modules and DerivedData are skipped.
   #|
   #|Options:
+  #|  --config <file>        JSON configuration (default: ./namelint.json if present)
   #|  --format <text|json>   Output format (default: text)
   #|  --vocabulary <file>    JSON vocabulary with synonyms and allowed terms
+  #|                         (overrides the configuration's vocabulary)
   #|  --exclude <name>       Skip directories with this name (repeatable)
   #|  -h, --help             Show this help
   #|
@@ -29,17 +31,81 @@ pub fn exit_code(
 }
 
 ///|
-fn load_vocabulary(path : String?) -> @vocabulary.Vocabulary raise CliError {
-  match path {
-    None => @vocabulary.Vocabulary::empty()
-    Some(file) => {
-      let text = @fs.read_file_to_string(file) catch {
-        @fs.IOError(message) => raise CliError("\{file}: \{message}")
+let implicit_config : String = "namelint.json"
+
+///|
+fn read_text(path : String) -> String raise CliError {
+  @fs.read_file_to_string(path) catch {
+    @fs.IOError(message) => raise CliError("\{path}: \{message}")
+  }
+}
+
+///|
+fn load_vocabulary(path : String) -> @vocabulary.Vocabulary raise CliError {
+  let text = read_text(path)
+  @vocabulary.Vocabulary::parse(text) catch {
+    Invalid(message) => raise CliError("\{path}: \{message}")
+  }
+}
+
+///|
+fn load_config(path : String?) -> (@config.Config, String) raise CliError {
+  let file = match path {
+    Some(file) => file
+    None =>
+      if @fs.path_exists(implicit_config) {
+        implicit_config
+      } else {
+        return (@config.Config::empty(), implicit_config)
       }
-      @vocabulary.Vocabulary::parse(text) catch {
-        Invalid(message) => raise CliError("\{file}: \{message}")
+  }
+  let text = read_text(file)
+  let config = @config.Config::parse(text) catch {
+    Invalid(message) => raise CliError("\{file}: \{message}")
+  }
+  (config, file)
+}
+
+///|
+pub fn resolve_relative(config_path : String, path : String) -> String {
+  if path.has_prefix("/") {
+    return path
+  }
+  match config_path.rev_find("/") {
+    Some(index) => config_path[:index].to_owned() + "/" + path
+    None => path
+  }
+}
+
+///|
+fn resolve_vocabulary(
+  options : Options,
+  config : @config.Config,
+  config_path : String,
+) -> @vocabulary.Vocabulary raise CliError {
+  match options.vocabulary_path {
+    Some(path) => load_vocabulary(path)
+    None =>
+      match config.vocabulary() {
+        Some(inline) => inline
+        None =>
+          match config.vocabulary_path() {
+            Some(path) => load_vocabulary(resolve_relative(config_path, path))
+            None => @vocabulary.Vocabulary::empty()
+          }
       }
-    }
+  }
+}
+
+///|
+fn resolve_format(options : Options, config : @config.Config) -> Format {
+  match options.format {
+    Some(format) => format
+    None =>
+      match config.format() {
+        Some("json") => Json
+        _ => Text
+      }
   }
 }
 
@@ -57,18 +123,31 @@ pub fn run_to(args : Array[String], out : (String) -> Unit) -> Int32 {
       return 2
     }
   }
-  let vocabulary = load_vocabulary(options.vocabulary_path) catch {
+  let (config, config_path) = load_config(options.config_path) catch {
     CliError(message) => {
       out("namelint: \{message}")
       return 2
     }
   }
-  let collected = collect_sources(options.paths, options.excludes)
+  let vocabulary = resolve_vocabulary(options, config, config_path) catch {
+    CliError(message) => {
+      out("namelint: \{message}")
+      return 2
+    }
+  }
+  let collected = collect_sources(
+    options.paths,
+    config.exclude() + options.excludes,
+  )
   let sources = collected.sources.map(fn(entry) {
     @lint.Source::new(entry.0, language_of(entry.0).unwrap(), entry.1)
   })
-  let diagnostics = @lint.lint_sources(sources, vocabulary~)
-  match options.format {
+  let diagnostics = @lint.lint_sources(
+    sources,
+    vocabulary~,
+    severities=config.severities(),
+  )
+  match resolve_format(options, config) {
     Text => out(format_text(diagnostics, collected.errors))
     Json => out(format_json(diagnostics, collected.errors))
   }

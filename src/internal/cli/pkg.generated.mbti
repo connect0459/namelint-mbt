@@ -24,6 +24,8 @@ pub fn language_of(String) -> @lint.Language?
 
 pub fn parse_args(Array[String]) -> Result[Command, String]
 
+pub fn resolve_relative(String, String) -> String
+
 pub fn run_to(Array[String], (String) -> Unit) -> Int32
 
 pub fn severity_name(@rule.Severity) -> String
@@ -50,8 +52,9 @@ pub(all) enum Format {
 pub struct Options {
   // private fields
 }
+pub fn Options::config_path(Self) -> String?
 pub fn Options::excludes(Self) -> Array[String]
-pub fn Options::format(Self) -> Format
+pub fn Options::format(Self) -> Format?
 pub fn Options::paths(Self) -> Array[String]
 pub fn Options::vocabulary_path(Self) -> String?
 
