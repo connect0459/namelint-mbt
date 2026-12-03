@@ -125,3 +125,20 @@ test "language overrides are validated" {
     "Unknown rule `x`",
   )
 }
+
+///|
+test "text format and the kotlin language key are accepted" {
+  let config = @config.Config::parse(
+    "{\"format\": \"text\", \"languages\": {\"kotlin\": {\"rules\": {\"abbreviation\": \"error\"}}}}",
+  )
+  assert_eq(config.format(), Some("text"))
+  let diagnostics = @lint.lint_kotlin(
+    "val msg = 1",
+    severities=config.severities(),
+  )
+  assert_eq(diagnostics[0].severity(), Error)
+  assert_eq(
+    @lint.lint_swift("let msg = 1", severities=config.severities())[0].severity(),
+    Warn,
+  )
+}

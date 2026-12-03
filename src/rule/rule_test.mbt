@@ -174,3 +174,10 @@ test "single-letter parameters in test code can be exempted" {
     ],
   )
 }
+
+///|
+test "a configured rule exposes its id and severity" {
+  let configured = @rule.Configured::new(@rule.SingleLetterName::new(), Error)
+  assert_eq(configured.rule_id(), "single-letter-name")
+  assert_eq(configured.severity(), Error)
+}
