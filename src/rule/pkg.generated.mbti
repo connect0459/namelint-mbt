@@ -29,7 +29,7 @@ pub impl Rule for AcronymCase
 pub struct BooleanPrefix {
   // private fields
 }
-pub fn BooleanPrefix::new(prefixes? : Array[String]) -> Self
+pub fn BooleanPrefix::new(prefixes? : Array[String], extra? : Array[String]) -> Self
 pub impl Rule for BooleanPrefix
 
 pub struct Configured {

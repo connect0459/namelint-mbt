@@ -137,3 +137,46 @@ test "a word cannot belong to two synonym groups or to itself" {
     "`b` is defined more than once in `synonyms`",
   )
 }
+
+///|
+test "allowed names keep their casing and boolean prefixes are lowercased" {
+  let vocabulary = @vocabulary.Vocabulary::parse(
+    (
+      #|{"allowed_names": ["sdkInt", "IDependencies"], "boolean_prefixes": ["Use", "enable"]}
+    ),
+  )
+  assert_eq(vocabulary.allowed_names(), ["sdkInt", "IDependencies"])
+  assert_eq(vocabulary.boolean_prefixes(), ["use", "enable"])
+  let empty = @vocabulary.Vocabulary::empty()
+  assert_eq(empty.allowed_names(), [])
+  assert_eq(empty.boolean_prefixes(), [])
+}
+
+///|
+test "vocabularies built from code can carry allowed names and prefixes" {
+  let vocabulary = @vocabulary.Vocabulary::new(allowed_names=["sdkInt"], boolean_prefixes=[
+    "use",
+  ])
+  assert_eq(vocabulary.allowed_names(), ["sdkInt"])
+  assert_eq(vocabulary.boolean_prefixes(), ["use"])
+}
+
+///|
+test "allowed names and boolean prefixes must be arrays of valid words" {
+  assert_eq(
+    error_of("{\"allowed_names\": \"sdkInt\"}"),
+    "`allowed_names` must be an array of strings",
+  )
+  assert_eq(
+    error_of("{\"allowed_names\": [1]}"),
+    "`allowed_names` must be an array of strings",
+  )
+  assert_eq(
+    error_of("{\"allowed_names\": [\"a b\"]}"),
+    "Words must be non-empty and contain no whitespace: `a b`",
+  )
+  assert_eq(
+    error_of("{\"boolean_prefixes\": [\"\"]}"),
+    "Words must be non-empty and contain no whitespace: ``",
+  )
+}

@@ -24,7 +24,10 @@ pub fn default_rules(
       Warn,
     ),
     @rule.Configured::new(@rule.TypeMetadata::new(), Warn),
-    @rule.Configured::new(@rule.BooleanPrefix::new(), Warn),
+    @rule.Configured::new(
+      @rule.BooleanPrefix::new(extra=vocabulary.boolean_prefixes()),
+      Warn,
+    ),
     @rule.Configured::new(@rule.NegatedBoolean::new(), Warn),
     @rule.Configured::new(
       @rule.AcronymCase::new(extra=vocabulary.acronyms()),
@@ -70,7 +73,10 @@ fn lint(
     Some(rules) => rules
     None => default_rules(language, vocabulary~)
   }
-  @rule.run(declarations, configured)
+  let allowed = vocabulary.allowed_names()
+  @rule.run(declarations, configured).filter(fn(diagnostic) {
+    !allowed.contains(diagnostic.name())
+  })
 }
 
 ///|

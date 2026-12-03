@@ -57,3 +57,18 @@ test "callers can supply their own prefixes" {
     ["hasItems: Boolean name should start with one of is"],
   )
 }
+
+///|
+test "extra prefixes extend the built-in ones" {
+  let rule = @rule.BooleanPrefix::new(extra=["Use"])
+  assert_eq(
+    violations(rule, [
+      declaration_named("useCache", type_annotation="Boolean"),
+      declaration_named("isReady", type_annotation="Boolean"),
+      declaration_named("cache", type_annotation="Boolean"),
+    ]),
+    [
+      "cache: Boolean name should start with one of is, has, can, should, was, will, does, did, are, have, use",
+    ],
+  )
+}

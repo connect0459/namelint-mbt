@@ -33,6 +33,8 @@ pub struct Vocabulary {
   priv allowed_abbreviations : Array[String]
   priv abbreviations : Array[(String, String)]
   priv acronyms : Array[String]
+  priv allowed_names : Array[String]
+  priv boolean_prefixes : Array[String]
 }
 
 ///|
@@ -41,8 +43,17 @@ pub fn Vocabulary::new(
   allowed_abbreviations~ : Array[String] = [],
   abbreviations~ : Array[(String, String)] = [],
   acronyms~ : Array[String] = [],
+  allowed_names~ : Array[String] = [],
+  boolean_prefixes~ : Array[String] = [],
 ) -> Vocabulary {
-  { synonyms, allowed_abbreviations, abbreviations, acronyms, }
+  {
+    synonyms,
+    allowed_abbreviations,
+    abbreviations,
+    acronyms,
+    allowed_names,
+    boolean_prefixes,
+  }
 }
 
 ///|
@@ -66,6 +77,16 @@ pub fn Vocabulary::abbreviations(self : Vocabulary) -> Array[(String, String)] {
 }
 
 ///|
+pub fn Vocabulary::allowed_names(self : Vocabulary) -> Array[String] {
+  self.allowed_names.copy()
+}
+
+///|
+pub fn Vocabulary::boolean_prefixes(self : Vocabulary) -> Array[String] {
+  self.boolean_prefixes.copy()
+}
+
+///|
 pub fn Vocabulary::acronyms(self : Vocabulary) -> Array[String] {
   self.acronyms.copy()
 }
@@ -79,6 +100,23 @@ fn word(text : String) -> String raise VocabularyError {
     )
   }
   text.to_lower()
+}
+
+///|
+fn names(value : Json, section : String) -> Array[String] raise VocabularyError {
+  match value {
+    Array(items) =>
+      items.map(fn(item) raise VocabularyError {
+        match item {
+          String(text) => {
+            ignore(word(text))
+            text
+          }
+          _ => raise Invalid("`\{section}` must be an array of strings")
+        }
+      })
+    _ => raise Invalid("`\{section}` must be an array of strings")
+  }
 }
 
 ///|
@@ -167,12 +205,16 @@ pub fn Vocabulary::parse(text : String) -> Vocabulary raise VocabularyError {
   let mut allowed : Array[String] = []
   let mut abbreviations : Array[(String, String)] = []
   let mut acronyms : Array[String] = []
+  let mut allowed_names : Array[String] = []
+  let mut boolean_prefixes : Array[String] = []
   for key, value in object {
     match key {
       "synonyms" => synonyms = synonym_groups(value)
       "allowed_abbreviations" => allowed = words(value, key)
       "abbreviations" => abbreviations = expansions(value)
       "acronyms" => acronyms = words(value, key)
+      "allowed_names" => allowed_names = names(value, key)
+      "boolean_prefixes" => boolean_prefixes = words(value, key)
       _ => raise Invalid("Unknown key `\{key}`")
     }
   }
@@ -181,5 +223,7 @@ pub fn Vocabulary::parse(text : String) -> Vocabulary raise VocabularyError {
     allowed_abbreviations=allowed,
     abbreviations~,
     acronyms~,
+    allowed_names~,
+    boolean_prefixes~,
   )
 }

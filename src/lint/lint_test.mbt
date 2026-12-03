@@ -188,3 +188,35 @@ test "explicit rules replace the default rules for every language" {
     ["a.kt:1:5 single-letter-name x", "b.swift:1:5 single-letter-name y"],
   )
 }
+
+///|
+test "vocabulary boolean prefixes are accepted" {
+  let vocabulary = vocabulary_of("{\"boolean_prefixes\": [\"use\"]}")
+  let source = "val useCache: Boolean = true\nval cache: Boolean = true"
+  assert_eq(report(@lint.lint_kotlin(source, vocabulary~)), [
+    "2:5 boolean-prefix cache",
+  ])
+}
+
+///|
+test "allowed names are never reported by any rule" {
+  let vocabulary = vocabulary_of(
+    "{\"allowed_names\": [\"sdkInt\", \"IDependencies\"]}",
+  )
+  let source = "val sdkInt = 1\ninterface IDependencies\nval otherInt = 2"
+  assert_eq(report(@lint.lint_kotlin(source)), [
+    "1:5 type-metadata sdkInt", "2:11 interface-suffix IDependencies", "3:5 type-metadata otherInt",
+  ])
+  assert_eq(report(@lint.lint_kotlin(source, vocabulary~)), [
+    "3:5 type-metadata otherInt",
+  ])
+}
+
+///|
+test "allowed names still count when consistency is judged" {
+  let vocabulary = vocabulary_of("{\"allowed_names\": [\"XMLWriter\"]}")
+  let source = "class XmlParser\nclass XmlClient\nclass XMLWriter\nclass XMLReader"
+  assert_eq(report(@lint.lint_kotlin(source, vocabulary~)), [
+    "4:7 acronym-case XMLReader",
+  ])
+}

@@ -19,8 +19,9 @@ pub struct BooleanPrefix {
 ///|
 pub fn BooleanPrefix::new(
   prefixes~ : Array[String] = builtin_boolean_prefixes,
+  extra~ : Array[String] = [],
 ) -> BooleanPrefix {
-  { prefixes: prefixes.map(fn(prefix) { prefix.to_lower() }), }
+  { prefixes: (prefixes + extra).map(fn(prefix) { prefix.to_lower() }), }
 }
 
 ///|
