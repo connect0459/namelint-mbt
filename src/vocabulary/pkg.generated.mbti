@@ -1,0 +1,32 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/vocabulary"
+
+// Values
+
+// Errors
+pub suberror VocabularyError {
+  Invalid(String)
+}
+
+// Types and methods
+pub struct SynonymGroup {
+  // private fields
+}
+pub fn SynonymGroup::aliases(Self) -> Array[String]
+pub fn SynonymGroup::canonical(Self) -> String
+pub fn SynonymGroup::new(String, Array[String]) -> Self
+
+pub struct Vocabulary {
+  // private fields
+}
+pub fn Vocabulary::abbreviations(Self) -> Array[(String, String)]
+pub fn Vocabulary::acronyms(Self) -> Array[String]
+pub fn Vocabulary::allowed_abbreviations(Self) -> Array[String]
+pub fn Vocabulary::empty() -> Self
+pub fn Vocabulary::new(synonyms? : Array[SynonymGroup], allowed_abbreviations? : Array[String], abbreviations? : Array[(String, String)], acronyms? : Array[String]) -> Self
+pub fn Vocabulary::parse(String) -> Self raise VocabularyError
+pub fn Vocabulary::synonyms(Self) -> Array[SynonymGroup]
+
+// Type aliases
+
+// Traits

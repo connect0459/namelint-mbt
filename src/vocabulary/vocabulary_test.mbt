@@ -1,0 +1,139 @@
+///|
+fn error_of(text : String) -> String {
+  try {
+    ignore(@vocabulary.Vocabulary::parse(text))
+    "accepted"
+  } catch {
+    Invalid(message) => message
+  }
+}
+
+///|
+test "an empty object is an empty vocabulary" {
+  let vocabulary = @vocabulary.Vocabulary::parse("{}")
+  assert_eq(vocabulary.synonyms().length(), 0)
+  assert_eq(vocabulary.allowed_abbreviations(), [])
+  assert_eq(vocabulary.abbreviations(), [])
+  assert_eq(vocabulary.acronyms(), [])
+}
+
+///|
+test "all sections are read and words are lowercased" {
+  let vocabulary = @vocabulary.Vocabulary::parse(
+    (
+      #|{
+      #|  "synonyms": [{"canonical": "Delete", "aliases": ["Remove", "erase"]}],
+      #|  "allowed_abbreviations": ["Msg", "ctx"],
+      #|  "abbreviations": {"AP": "accountsPayable"},
+      #|  "acronyms": ["KYC"]
+      #|}
+    ),
+  )
+  let groups = vocabulary.synonyms()
+  assert_eq(groups.length(), 1)
+  assert_eq(groups[0].canonical(), "delete")
+  assert_eq(groups[0].aliases(), ["remove", "erase"])
+  assert_eq(vocabulary.allowed_abbreviations(), ["msg", "ctx"])
+  assert_eq(vocabulary.abbreviations(), [("ap", "accountsPayable")])
+  assert_eq(vocabulary.acronyms(), ["kyc"])
+}
+
+///|
+test "the empty vocabulary has no entries" {
+  let vocabulary = @vocabulary.Vocabulary::empty()
+  assert_eq(vocabulary.synonyms().length(), 0)
+  assert_eq(vocabulary.acronyms(), [])
+}
+
+///|
+test "vocabularies can be built from code" {
+  let group = @vocabulary.SynonymGroup::new("start", ["begin"])
+  let vocabulary = @vocabulary.Vocabulary::new(synonyms=[group], acronyms=[
+    "kyc",
+  ])
+  assert_eq(vocabulary.synonyms()[0].aliases(), ["begin"])
+  assert_eq(vocabulary.acronyms(), ["kyc"])
+}
+
+///|
+test "malformed JSON is rejected with a reason" {
+  assert_eq(error_of("{").has_prefix("Invalid JSON"), true)
+}
+
+///|
+test "the root must be an object and keys must be known" {
+  assert_eq(error_of("[]"), "The vocabulary must be a JSON object")
+  assert_eq(error_of("{\"synonym\": []}"), "Unknown key `synonym`")
+}
+
+///|
+test "sections must have the expected shapes" {
+  assert_eq(
+    error_of("{\"synonyms\": {}}"),
+    "`synonyms` must be an array of objects",
+  )
+  assert_eq(
+    error_of("{\"synonyms\": [1]}"),
+    "`synonyms` must be an array of objects",
+  )
+  assert_eq(
+    error_of("{\"synonyms\": [{\"canonical\": 1, \"aliases\": []}]}"),
+    "Each synonym group needs a string `canonical` and an array of string `aliases`",
+  )
+  assert_eq(
+    error_of("{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [1]}]}"),
+    "Each synonym group needs a string `canonical` and an array of string `aliases`",
+  )
+  assert_eq(
+    error_of("{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": \"x\"}]}"),
+    "Each synonym group needs a string `canonical` and an array of string `aliases`",
+  )
+  assert_eq(
+    error_of("{\"allowed_abbreviations\": \"msg\"}"),
+    "`allowed_abbreviations` must be an array of strings",
+  )
+  assert_eq(
+    error_of("{\"acronyms\": [1]}"),
+    "`acronyms` must be an array of strings",
+  )
+  assert_eq(
+    error_of("{\"abbreviations\": []}"),
+    "`abbreviations` must be an object of strings",
+  )
+  assert_eq(
+    error_of("{\"abbreviations\": {\"ap\": 1}}"),
+    "`abbreviations` must be an object of strings",
+  )
+}
+
+///|
+test "words must be non-empty and free of whitespace" {
+  assert_eq(
+    error_of("{\"allowed_abbreviations\": [\"\"]}"),
+    "Words must be non-empty and contain no whitespace: ``",
+  )
+  assert_eq(
+    error_of("{\"acronyms\": [\"a b\"]}"),
+    "Words must be non-empty and contain no whitespace: `a b`",
+  )
+}
+
+///|
+test "a word cannot belong to two synonym groups or to itself" {
+  assert_eq(
+    error_of("{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"a\"]}]}"),
+    "`a` cannot be an alias of itself",
+  )
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"x\"]}, {\"canonical\": \"b\", \"aliases\": [\"x\"]}]}",
+    ),
+    "`x` is defined more than once in `synonyms`",
+  )
+  assert_eq(
+    error_of(
+      "{\"synonyms\": [{\"canonical\": \"a\", \"aliases\": [\"b\"]}, {\"canonical\": \"b\", \"aliases\": [\"c\"]}]}",
+    ),
+    "`b` is defined more than once in `synonyms`",
+  )
+}
