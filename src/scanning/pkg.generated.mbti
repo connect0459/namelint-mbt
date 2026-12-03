@@ -1,0 +1,70 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/scanning"
+
+import {
+  "connect0459/namelint/declaration",
+}
+
+// Values
+pub fn is_digit(Char) -> Bool
+
+pub fn is_word_part(Char) -> Bool
+
+pub fn is_word_start(Char) -> Bool
+
+pub fn normalize_type(String) -> String
+
+// Errors
+
+// Types and methods
+pub struct Cursor {
+  // private fields
+}
+pub fn Cursor::advance(Self, Int32) -> Unit
+pub fn Cursor::at(Self, Int32) -> Token?
+pub fn Cursor::count(Self) -> Int32
+pub fn Cursor::declarations(Self) -> Array[@declaration.Declaration]
+pub fn Cursor::is_done(Self) -> Bool
+pub fn Cursor::new(Array[Token]) -> Self
+pub fn Cursor::next_is(Self, Int32, String) -> Bool
+pub fn Cursor::next_is_word(Self, Int32) -> Bool
+pub fn Cursor::read_type(Self, stop_words~ : Array[String]) -> String?
+pub fn Cursor::read_type_after(Self, String, stop_words~ : Array[String]) -> String?
+pub fn Cursor::record(Self, Token, @declaration.Kind, String?) -> Unit
+pub fn Cursor::record_at(Self, Int32, Token, @declaration.Kind, String?) -> Unit
+pub fn Cursor::skip_angle_brackets(Self) -> Unit
+pub fn Cursor::skip_group(Self) -> Unit
+pub fn Cursor::step(Self) -> Unit
+
+pub struct Lexer {
+  // private fields
+}
+pub fn Lexer::advance(Self, Int32) -> Unit
+pub fn Lexer::current(Self) -> Char
+pub fn Lexer::emit(Self, String, Bool, Int32) -> Unit
+pub fn Lexer::emit_span(Self, Bool, Int32) -> Unit
+pub fn Lexer::is_done(Self) -> Bool
+pub fn Lexer::new(String) -> Self
+pub fn Lexer::peek(Self, Int32) -> Char
+pub fn Lexer::position(Self) -> Int32
+pub fn Lexer::skip_block_comment(Self, nested~ : Bool) -> Unit
+pub fn Lexer::skip_delimited(Self, String) -> Unit
+pub fn Lexer::skip_line_comment(Self) -> Unit
+pub fn Lexer::skip_quoted(Self, Char, interpolation~ : String, nest_open~ : Char, nest_close~ : Char, multiline~ : Bool) -> Unit
+pub fn Lexer::slice(Self, Int32, Int32) -> String
+pub fn Lexer::starts_with(Self, String) -> Bool
+pub fn Lexer::step(Self) -> Unit
+pub fn Lexer::tokens(Self) -> Array[Token]
+
+pub struct Token {
+  // private fields
+}
+pub fn Token::column(Self) -> Int32
+pub fn Token::is_word(Self) -> Bool
+pub fn Token::line(Self) -> Int32
+pub fn Token::new(String, Bool, Int32, Int32) -> Self
+pub fn Token::text(Self) -> String
+
+// Type aliases
+
+// Traits
