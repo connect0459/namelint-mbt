@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/kotlin"
+
+import {
+  "connect0459/namelint/declaration",
+}
+
+// Values
+pub fn scan(String) -> Array[@declaration.Declaration]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

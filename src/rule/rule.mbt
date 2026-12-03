@@ -1,0 +1,117 @@
+///|
+#derive(Eq, Debug)
+pub(all) enum Severity {
+  Error
+  Warn
+  Off
+}
+
+///|
+pub struct Diagnostic {
+  rule_id : String
+  severity : Severity
+  message : String
+  name : String
+  line : Int32
+  column : Int32
+}
+
+///|
+pub trait Rule {
+  fn id(Self) -> String
+  fn check(Self, @declaration.Declaration) -> String?
+}
+
+///|
+pub struct Configured {
+  priv rule : &Rule
+  priv severity : Severity
+}
+
+///|
+pub fn Configured::new(rule : &Rule, severity : Severity) -> Configured {
+  { rule, severity, }
+}
+
+///|
+pub fn run(
+  declarations : Array[@declaration.Declaration],
+  configured : Array[Configured],
+) -> Array[Diagnostic] {
+  let diagnostics : Array[Diagnostic] = []
+  for declaration in declarations {
+    for entry in configured {
+      if entry.severity == Off {
+        continue
+      }
+      match entry.rule.check(declaration) {
+        Some(message) =>
+          diagnostics.push({
+            rule_id: entry.rule.id(),
+            severity: entry.severity,
+            message,
+            name: declaration.name.raw(),
+            line: declaration.line,
+            column: declaration.column,
+          })
+        None => ()
+      }
+    }
+  }
+  diagnostics
+}
+
+///|
+pub struct SingleLetterName {
+  priv allowed : Array[String]
+}
+
+///|
+pub fn SingleLetterName::new(allowed~ : Array[String] = []) -> SingleLetterName {
+  { allowed: allowed.copy(), }
+}
+
+///|
+pub impl Rule for SingleLetterName with fn id(_) {
+  "single-letter-name"
+}
+
+///|
+pub impl Rule for SingleLetterName with fn check(self, declaration) {
+  let raw = declaration.name.raw()
+  if raw.char_length() == 1 && raw != "_" && !self.allowed.contains(raw) {
+    Some("Single-letter name `\{raw}` does not say what it represents")
+  } else {
+    None
+  }
+}
+
+///|
+pub fn Diagnostic::rule_id(self : Diagnostic) -> String {
+  self.rule_id
+}
+
+///|
+pub fn Diagnostic::severity(self : Diagnostic) -> Severity {
+  self.severity
+}
+
+///|
+pub fn Diagnostic::message(self : Diagnostic) -> String {
+  self.message
+}
+
+///|
+pub fn Diagnostic::name(self : Diagnostic) -> String {
+  self.name
+}
+
+///|
+pub fn Diagnostic::line(self : Diagnostic) -> Int32 {
+  self.line
+}
+
+///|
+pub fn Diagnostic::column(self : Diagnostic) -> Int32 {
+  self.column
+}

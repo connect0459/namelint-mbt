@@ -1,0 +1,54 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "connect0459/namelint/rule"
+
+import {
+  "connect0459/namelint/declaration",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn run(Array[@declaration.Declaration], Array[Configured]) -> Array[Diagnostic]
+
+// Errors
+
+// Types and methods
+pub struct Configured {
+  // private fields
+}
+pub fn Configured::new(&Rule, Severity) -> Self
+
+pub struct Diagnostic {
+  rule_id : String
+  severity : Severity
+  message : String
+  name : String
+  line : Int32
+  column : Int32
+}
+pub fn Diagnostic::column(Self) -> Int32
+pub fn Diagnostic::line(Self) -> Int32
+pub fn Diagnostic::message(Self) -> String
+pub fn Diagnostic::name(Self) -> String
+pub fn Diagnostic::rule_id(Self) -> String
+pub fn Diagnostic::severity(Self) -> Severity
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Severity {
+  Error
+  Warn
+  Off
+}
+
+pub struct SingleLetterName {
+  // private fields
+}
+pub fn SingleLetterName::new(allowed? : Array[String]) -> Self
+pub impl Rule for SingleLetterName
+
+// Type aliases
+
+// Traits
+pub trait Rule {
+  fn id(Self) -> String
+  fn check(Self, @declaration.Declaration) -> String?
+}

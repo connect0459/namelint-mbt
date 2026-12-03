@@ -1,0 +1,38 @@
+///|
+fn report(diagnostics : Array[@rule.Diagnostic]) -> Array[String] {
+  diagnostics.map(fn(d) {
+    "\{d.line()}:\{d.column()} \{d.rule_id()} \{d.name()}"
+  })
+}
+
+///|
+test "Kotlin source with a single-letter property and parameter is reported" {
+  let source =
+    #|val x = 1
+    #|fun area(w: Int, height: Int): Int = w * height
+  assert_eq(report(@lint.lint_kotlin(source)), [
+    "1:5 single-letter-name x", "2:10 single-letter-name w",
+  ])
+}
+
+///|
+test "Kotlin source with descriptive names produces no diagnostics" {
+  let source = "class Account(val balance: Int)\nfun deposit(amount: Int) {}"
+  assert_eq(report(@lint.lint_kotlin(source)), [])
+}
+
+///|
+test "default rules report single-letter names as warnings" {
+  let diagnostics = @lint.lint_kotlin("val x = 1")
+  assert_eq(diagnostics[0].severity(), Warn)
+}
+
+///|
+test "callers can supply their own rule configuration" {
+  let rule = @rule.SingleLetterName::new(allowed=["x"])
+  let diagnostics = @lint.lint_kotlin("val x = 1\nval y = 2", rules=[
+    @rule.Configured::new(rule, Error),
+  ])
+  assert_eq(report(diagnostics), ["2:5 single-letter-name y"])
+  assert_eq(diagnostics[0].severity(), Error)
+}

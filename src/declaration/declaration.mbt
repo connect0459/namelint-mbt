@@ -1,0 +1,61 @@
+///|
+#derive(Eq, Debug)
+pub(all) enum Kind {
+  Variable
+  Function
+  Class
+  Object
+  Interface
+  Parameter
+}
+
+///|
+pub struct Declaration {
+  priv name : @identifier.Identifier
+  priv kind : Kind
+  priv line : Int32
+  priv column : Int32
+  priv type_annotation : String?
+}
+
+///|
+pub fn Declaration::new(
+  name : String,
+  kind : Kind,
+  line : Int32,
+  column : Int32,
+  type_annotation? : String,
+) -> Declaration {
+  {
+    name: @identifier.Identifier::new(name),
+    kind,
+    line,
+    column,
+    type_annotation,
+  }
+}
+
+///|
+pub fn Declaration::name(self : Declaration) -> @identifier.Identifier {
+  self.name
+}
+
+///|
+pub fn Declaration::kind(self : Declaration) -> Kind {
+  self.kind
+}
+
+///|
+pub fn Declaration::line(self : Declaration) -> Int32 {
+  self.line
+}
+
+///|
+pub fn Declaration::column(self : Declaration) -> Int32 {
+  self.column
+}
+
+///|
+pub fn Declaration::type_annotation(self : Declaration) -> String? {
+  self.type_annotation
+}

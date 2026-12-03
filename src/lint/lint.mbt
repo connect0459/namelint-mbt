@@ -1,0 +1,12 @@
+///|
+pub fn default_rules() -> Array[@rule.Configured] {
+  [@rule.Configured::new(@rule.SingleLetterName::new(), Warn)]
+}
+
+///|
+pub fn lint_kotlin(
+  source : String,
+  rules~ : Array[@rule.Configured] = default_rules(),
+) -> Array[@rule.Diagnostic] {
+  @rule.run(@kotlin.scan(source), rules)
+}
