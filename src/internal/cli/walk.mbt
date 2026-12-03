@@ -152,16 +152,11 @@ fn is_ignored(ignores : Ignores, path : String, is_directory : Bool) -> Bool {
 fn visit(
   path : String,
   location : String,
+  is_directory : Bool,
   excludes : Array[String],
   ignores : Ignores?,
   collected : Collected,
 ) -> Unit {
-  let is_directory = @fs.is_dir(path) catch {
-    @fs.IOError(message) => {
-      collected.errors.push("\{path}: \{message}")
-      return
-    }
-  }
   if is_directory {
     let names = @fs.read_dir(path) catch {
       @fs.IOError(message) => {
@@ -187,17 +182,21 @@ fn visit(
       if is_excluded(name, excludes) || !@fs.path_exists(child) {
         continue
       }
+      let child_is_directory = @fs.is_dir(child) catch { _ => false }
+      if !child_is_directory && language_of(child) is None {
+        continue
+      }
       let child_location = join(location, name)
       match ignores {
-        Some(stack) => {
-          let child_is_directory = @fs.is_dir(child) catch { _ => false }
+        Some(stack) =>
           if is_ignored(stack, child_location, child_is_directory) {
             continue
           }
-        }
         None => ()
       }
-      visit(child, child_location, excludes, ignores, collected)
+      visit(
+        child, child_location, child_is_directory, excludes, ignores, collected,
+      )
     }
     if pushed {
       ignore(ignores.unwrap().rules.pop())
@@ -227,7 +226,13 @@ pub fn collect_sources(
     } else {
       None
     }
-    visit(path, location, excludes, ignores, collected)
+    let is_directory = @fs.is_dir(path) catch {
+      @fs.IOError(message) => {
+        collected.errors.push("\{path}: \{message}")
+        continue
+      }
+    }
+    visit(path, location, is_directory, excludes, ignores, collected)
   }
   collected
 }

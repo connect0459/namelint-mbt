@@ -178,6 +178,24 @@ fn in_class(ranges : Array[(Char, Char)], c : Char) -> Bool {
 }
 
 ///|
+fn could_match(tokens : Array[Token], chars : Array[Char]) -> Bool {
+  let mut minimum = 0
+  for token in tokens {
+    match token {
+      AnyRun => ()
+      _ => minimum += 1
+    }
+  }
+  if chars.length() < minimum {
+    return false
+  }
+  match tokens.get(0) {
+    Some(Literal(c)) => chars.length() > 0 && chars[0] == c
+    _ => true
+  }
+}
+
+///|
 fn match_tokens(
   tokens : Array[Token],
   ti : Int32,
@@ -233,6 +251,7 @@ fn match_segments(
       }
     Tokens(tokens) =>
       pi < parts.length() &&
+      could_match(tokens, parts[pi]) &&
       match_tokens(tokens, 0, parts[pi], 0) &&
       match_segments(segments, si + 1, parts, pi + 1)
   }
@@ -255,7 +274,10 @@ fn Pattern::matches(
   }
   match self.segments[0] {
     DoubleStar => true
-    Tokens(tokens) => match_tokens(tokens, 0, parts[parts.length() - 1], 0)
+    Tokens(tokens) => {
+      let name = parts[parts.length() - 1]
+      could_match(tokens, name) && match_tokens(tokens, 0, name, 0)
+    }
   }
 }
 
