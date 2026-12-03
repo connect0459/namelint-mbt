@@ -1,0 +1,4 @@
+import {
+  "connect0459/namelint/declaration",
+  "connect0459/namelint/scanning",
+}

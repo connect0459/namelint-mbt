@@ -10,6 +10,8 @@ pub fn default_rules() -> Array[@rule.Configured]
 
 pub fn lint_kotlin(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
 
+pub fn lint_swift(String, rules? : Array[@rule.Configured]) -> Array[@rule.Diagnostic]
+
 // Errors
 
 // Types and methods

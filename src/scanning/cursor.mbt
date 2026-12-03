@@ -122,6 +122,7 @@ pub fn Cursor::read_type_after(
   }
   let buffer = StringBuilder()
   let mut depth = 0
+  let mut previous_is_word = false
   while self.pos < self.tokens.length() {
     let token = self.tokens[self.pos]
     let text = token.text
@@ -138,7 +139,11 @@ pub fn Cursor::read_type_after(
     } else if is_close(text) {
       depth -= 1
     }
+    if previous_is_word && token.is_word {
+      buffer.write_char(' ')
+    }
     buffer.write_string(text)
+    previous_is_word = token.is_word
     self.pos += 1
   }
   let result = buffer.to_string()

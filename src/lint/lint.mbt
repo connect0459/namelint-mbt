@@ -18,3 +18,11 @@ pub fn lint_kotlin(
 ) -> Array[@rule.Diagnostic] {
   @rule.run(@kotlin.scan(source), rules)
 }
+
+///|
+pub fn lint_swift(
+  source : String,
+  rules~ : Array[@rule.Configured] = default_rules(),
+) -> Array[@rule.Diagnostic] {
+  @rule.run(@swift.scan(source), rules)
+}

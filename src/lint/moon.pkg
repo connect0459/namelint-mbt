@@ -1,4 +1,5 @@
 import {
   "connect0459/namelint/kotlin",
   "connect0459/namelint/rule",
+  "connect0459/namelint/swift",
 }
