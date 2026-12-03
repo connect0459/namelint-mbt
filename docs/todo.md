@@ -1,6 +1,6 @@
 # todo - namelint
 
-Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) over Kotlin, Swift, and PHP scanners, tunable by a project vocabulary (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `vocabulary`, `rule`, `lint` packages). Remaining: CLI and configuration file.
+Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) over Kotlin, Swift, and PHP scanners, tunable by a project vocabulary (`identifier`, `declaration`, `scanning`, `kotlin`, `swift`, `php`, `vocabulary`, `rule`, `lint` packages). A `namelint` command exists; remaining: configuration file for per-rule severity.
 
 ---
 
@@ -39,6 +39,12 @@ Current state: **Phases 1–5 done**: eight rules (seven tier A, one tier C) ove
 - **synonym**: aliases are matched as whole lowercase words and reported with the canonical word. No stemming, so `removed` is not an alias of `remove`.
 - **Vocabulary hooks**: `allowed_abbreviations` silences `abbreviation` (and wins over `abbreviations`), `abbreviations` extends its dictionary, `acronyms` extends `acronym-case`.
 - **Multi-file input**: `Declaration` and `Diagnostic` carry a file path. `lint_sources` checks the sources of one language together (consistency is never compared between languages) and applies each language's default rules unless `rules` is given. File reading stays with the future CLI.
+- **CLI layout** (modelled on starlark-mbt): the executable is `src/cmd/namelint` (`pkgtype(kind: "executable")`, arguments and stdout only); everything testable lives in `src/internal/cli` (`parse_args`, `collect_sources`, `format_text`, `format_json`, `exit_code`, `run_to` with an output callback). File access uses `moonbitlang/x/fs` (`moonbitlang/x@0.5.9`), which works on all four backends, so the `internal/cli` tests run on every target.
+- **CLI interface**: `namelint [--format text|json] [--vocabulary FILE] [--exclude NAME]... <path>...`; both `--opt=value` and `--opt value` are accepted, `--` ends options, `-h` / `--help` prints usage. Language comes from the extension (`.kt`, `.swift`, `.php`). All sources of one run go through `lint_sources`, so consistency rules see the whole run.
+- **CLI exit codes**: 1 if any diagnostic has `Error` severity, 2 for a usage error, an unreadable vocabulary, or an unreadable path (when no error diagnostics exist), else 0. Because every default rule is `Warn`, a plain run exits 0 until severity is configurable.
+- **CLI output**: text is one `file:line:col: severity [rule] message` line per diagnostic plus a summary; JSON is a single document with `diagnostics`, `summary` and `errors` (unreadable paths), so stdout stays machine-readable. Diagnostics are ordered by file, line and column; equal positions keep rule order.
+- **CLI directory walk**: names within a directory are sorted; hidden names and `vendor`, `build`, `Pods`, `node_modules`, `DerivedData` are skipped, `--exclude` adds more. A path named explicitly is always read, even inside an excluded directory. An unreadable path is reported and does not stop the run.
+- **CLI coverage exception**: `src/cmd/namelint/main.mbt` (argument wiring) and the two `IOError` branches for directory and file reads cannot be exercised without permission-denied fixtures and stay uncovered.
 - **Language rule sets**: `default_rules(language)`; PHP omits `interface-suffix` because the `Interface` suffix is the PHP convention (following the language's conventions outranks the rule). Swift protocols are checked for a `Protocol` suffix by the same rule.
 
 ---
@@ -58,8 +64,8 @@ Each phase follows Red → Green → Refactor.
 ## Open
 
 - Language conventions beyond `interface-suffix` (for example PHP `snake_case` versus `camelCase` names) are not modelled yet.
-- Diagnostics are grouped by rule, not sorted by position; sort when the CLI prints them.
 - Rules do not yet see scope (for example a method name that repeats its enclosing class).
-- Reading files, the CLI, and a configuration file for per-rule severity; native-only CLI versus pure packages on all backends.
+- A configuration file for per-rule severity (and `.gitignore` handling in the directory walk).
+- Trial runs on real code: tune dictionaries and decide how constants (SCREAMING_SNAKE) and platform terms are treated by `type-metadata` and `abbreviation`.
 - Coverage goal for later packages (scanner, rules) to be agreed before implementation.
-- Targets: native only for the CLI, pure packages on all backends?
+- Targets: resolved. The `namelint` executable is built per target with the rest, and the packages (including `internal/cli`) pass the tests on all four backends.
