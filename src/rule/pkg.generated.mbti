@@ -18,12 +18,7 @@ pub struct Configured {
 pub fn Configured::new(&Rule, Severity) -> Self
 
 pub struct Diagnostic {
-  rule_id : String
-  severity : Severity
-  message : String
-  name : String
-  line : Int32
-  column : Int32
+  // private fields
 }
 pub fn Diagnostic::column(Self) -> Int32
 pub fn Diagnostic::line(Self) -> Int32

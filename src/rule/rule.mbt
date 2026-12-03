@@ -8,12 +8,12 @@ pub(all) enum Severity {
 
 ///|
 pub struct Diagnostic {
-  rule_id : String
-  severity : Severity
-  message : String
-  name : String
-  line : Int32
-  column : Int32
+  priv rule_id : String
+  priv severity : Severity
+  priv message : String
+  priv name : String
+  priv line : Int32
+  priv column : Int32
 }
 
 ///|
