@@ -60,6 +60,19 @@ fn write(path : String, text : String) -> Unit {
 }
 
 ///|
+fn temporary_root(name : String) -> String {
+  let base = match @env.get_env_var("TMPDIR") {
+    Some(value) => value
+    None =>
+      match @env.get_env_var("TEMP") {
+        Some(value) => value
+        None => "/tmp"
+      }
+  }
+  base + "/" + name
+}
+
+///|
 fn remove_all(root : String) -> Unit {
   let names = @fs.read_dir(root) catch { _ => return }
   for name in names {
@@ -210,7 +223,7 @@ test "a file named explicitly is read even when gitignore excludes it" {
 
 ///|
 test "without a repository only the gitignore files at and below the scanned path apply" {
-  let root = "/tmp/namelint_gitignore_no_repo_fixture"
+  let root = temporary_root("namelint_gitignore_no_repo_fixture")
   if @fs.path_exists(root) {
     remove_all(root)
   }
@@ -367,7 +380,7 @@ test "ignore files that were read are listed in reading order without duplicates
 test "no global ignore file is read outside a repository or when none exists" {
   let root = git_fixture()
   let global = global_fixture("Main.kt\n")
-  let outside = "/tmp/namelint_global_no_repo_fixture"
+  let outside = temporary_root("namelint_global_no_repo_fixture")
   if @fs.path_exists(outside) {
     remove_all(outside)
   }
