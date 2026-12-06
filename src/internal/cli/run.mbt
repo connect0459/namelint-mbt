@@ -72,11 +72,11 @@ fn load_config(path : String?) -> (@config.Config, String) raise CliError {
 
 ///|
 pub fn resolve_relative(config_path : String, path : String) -> String {
-  if path.has_prefix("/") {
+  if is_absolute(slashed(path)) {
     return path
   }
-  match config_path.rev_find("/") {
-    Some(index) => config_path[:index].to_owned() + "/" + path
+  match slashed(config_path).rev_find("/") {
+    Some(index) => slashed(config_path)[:index].to_owned() + "/" + path
     None => path
   }
 }

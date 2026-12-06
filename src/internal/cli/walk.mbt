@@ -45,9 +45,32 @@ priv struct Ignores {
 }
 
 ///|
+fn slashed(path : String) -> String {
+  path.replace_all(old="\\", new="/")
+}
+
+///|
+fn drive_of(path : String) -> String {
+  if path.length() >= 2 && path[1] == ':' {
+    let letter = path[0]
+    if (letter >= 'a' && letter <= 'z') || (letter >= 'A' && letter <= 'Z') {
+      return path[:2].to_owned()
+    }
+  }
+  ""
+}
+
+///|
+fn is_absolute(path : String) -> Bool {
+  path.has_prefix("/") || !drive_of(path).is_empty()
+}
+
+///|
 fn normalize(path : String) -> String {
+  let unified = slashed(path)
+  let drive = drive_of(unified)
   let parts : Array[String] = []
-  for part in path.split("/") {
+  for part in unified[drive.length():].split("/") {
     let text = part.to_owned()
     if text.is_empty() || text == "." {
       continue
@@ -60,12 +83,12 @@ fn normalize(path : String) -> String {
       parts.push(text)
     }
   }
-  "/" + parts.join("/")
+  drive + "/" + parts.join("/")
 }
 
 ///|
 fn absolute(path : String) -> String? {
-  if path.has_prefix("/") {
+  if is_absolute(slashed(path)) {
     Some(normalize(path))
   } else {
     @env.current_dir().map(fn(directory) { normalize(directory + "/" + path) })
@@ -74,11 +97,16 @@ fn absolute(path : String) -> String? {
 
 ///|
 fn parent_of(path : String) -> String? {
+  let drive = drive_of(path)
+  let root = drive + "/"
+  if path == root {
+    return None
+  }
   let index = path.rev_find("/").unwrap_or(0)
-  if index > 0 {
+  if index > drive.length() {
     Some(path[:index].to_owned())
-  } else if path.has_prefix("/") && path.length() > 1 {
-    Some("/")
+  } else if is_absolute(path) {
+    Some(root)
   } else {
     None
   }

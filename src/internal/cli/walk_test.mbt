@@ -440,3 +440,9 @@ test "no global ignore file is read when neither XDG_CONFIG_HOME nor HOME is set
   assert_eq(collected.ignore_files.length(), 3)
   remove_all(root)
 }
+
+///|
+test "windows drive paths are normalized to forward slashes without losing the drive" {
+  assert_eq(@cli.absolute_path("C:\\work\\.\\repo\\..\\src"), "C:/work/src")
+  assert_eq(@cli.absolute_path("d:/work/src/"), "d:/work/src")
+}
