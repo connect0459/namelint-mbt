@@ -356,6 +356,40 @@ test "the home directory is used when XDG_CONFIG_HOME is not set" {
 }
 
 ///|
+test "the user profile directory is used when neither XDG_CONFIG_HOME nor HOME is set" {
+  let root = git_fixture()
+  let profile = "namelint_cli_profile_fixture"
+  if @fs.path_exists(profile) {
+    remove_all(profile)
+  }
+  for directory in [profile, profile + "/.config", profile + "/.config/git"] {
+    @fs.create_dir(directory) catch {
+      _ => abort("cannot create fixture")
+    }
+  }
+  write(profile + "/.config/git/ignore", "Main.kt\n")
+  let previous_home = @env.get_env_var("HOME")
+  let previous_profile = @env.get_env_var("USERPROFILE")
+  @env.unset_env_var("XDG_CONFIG_HOME")
+  @env.unset_env_var("HOME")
+  @env.set_env_var("USERPROFILE", @cli.absolute_path(profile))
+  let collected = @cli.collect_sources([root], [])
+  match previous_home {
+    Some(value) => @env.set_env_var("HOME", value)
+    None => ()
+  }
+  match previous_profile {
+    Some(value) => @env.set_env_var("USERPROFILE", value)
+    None => @env.unset_env_var("USERPROFILE")
+  }
+  assert_eq(names_of(collected, root), [
+    "src/Ignored.tmp.kt", "src/only_root.kt",
+  ])
+  remove_all(root)
+  remove_all(profile)
+}
+
+///|
 test "ignore files that were read are listed in reading order without duplicates" {
   let root = git_fixture()
   let global = global_fixture("*.never\n")

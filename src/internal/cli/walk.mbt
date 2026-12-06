@@ -130,14 +130,24 @@ fn load_rules(location : String, collected : Collected) -> @gitignore.Rules? {
 }
 
 ///|
+fn non_empty_env(name : String) -> String? {
+  match @env.get_env_var(name) {
+    Some(value) if !value.is_empty() => Some(value)
+    _ => None
+  }
+}
+
+///|
 fn global_ignore_file() -> String? {
-  match @env.get_env_var("XDG_CONFIG_HOME") {
-    Some(directory) if !directory.is_empty() =>
-      Some(join(directory, "git/ignore"))
-    _ =>
-      match @env.get_env_var("HOME") {
-        Some(home) if !home.is_empty() => Some(join(home, ".config/git/ignore"))
-        _ => None
+  match non_empty_env("XDG_CONFIG_HOME") {
+    Some(directory) => Some(join(directory, "git/ignore"))
+    None =>
+      match non_empty_env("HOME") {
+        Some(home) => Some(join(home, ".config/git/ignore"))
+        None =>
+          non_empty_env("USERPROFILE").map(fn(profile) {
+            join(profile, ".config/git/ignore")
+          })
       }
   }
 }
