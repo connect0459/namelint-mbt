@@ -2,10 +2,10 @@
 let type_terminators : Array[String] = ["=", ",", ")", "{", ";", "}"]
 
 ///|
-pub struct Cursor {
-  priv tokens : Array[Token]
-  priv mut pos : Int32
-  priv found : Array[@declaration.Declaration]
+struct Cursor {
+  tokens : Array[Token]
+  mut pos : Int32
+  found : Array[@declaration.Declaration]
 }
 
 ///|

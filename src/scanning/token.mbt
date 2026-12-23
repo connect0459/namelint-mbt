@@ -1,9 +1,9 @@
 ///|
-pub struct Token {
-  priv text : String
-  priv is_word : Bool
-  priv line : Int32
-  priv column : Int32
+struct Token {
+  text : String
+  is_word : Bool
+  line : Int32
+  column : Int32
 }
 
 ///|

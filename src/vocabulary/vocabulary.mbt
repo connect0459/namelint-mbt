@@ -4,11 +4,11 @@ pub suberror VocabularyError {
 }
 
 ///|
-pub struct SynonymGroup {
-  priv canonical : String
-  priv aliases : Array[String]
-  priv kinds : Array[String]
-  priv first_word_only : Bool
+struct SynonymGroup {
+  canonical : String
+  aliases : Array[String]
+  kinds : Array[String]
+  first_word_only : Bool
 }
 
 ///|
@@ -42,13 +42,13 @@ pub fn SynonymGroup::first_word_only(self : SynonymGroup) -> Bool {
 }
 
 ///|
-pub struct Vocabulary {
-  priv synonyms : Array[SynonymGroup]
-  priv allowed_abbreviations : Array[String]
-  priv abbreviations : Array[(String, String)]
-  priv acronyms : Array[String]
-  priv allowed_names : Array[String]
-  priv boolean_prefixes : Array[String]
+struct Vocabulary {
+  synonyms : Array[SynonymGroup]
+  allowed_abbreviations : Array[String]
+  abbreviations : Array[(String, String)]
+  acronyms : Array[String]
+  allowed_names : Array[String]
+  boolean_prefixes : Array[String]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "connect0459/namelint/rule"
 
 import {
@@ -14,34 +14,24 @@ pub fn sort_by_position(Array[Diagnostic]) -> Array[Diagnostic]
 // Errors
 
 // Types and methods
-pub struct Abbreviation {
-  // private fields
-}
+type Abbreviation
 pub fn Abbreviation::new(extra? : Array[(String, String)], allowed? : Array[String]) -> Self
 pub impl Rule for Abbreviation
 
-pub struct AcronymCase {
-  // private fields
-}
+type AcronymCase
 pub fn AcronymCase::new(acronyms? : Array[String], extra? : Array[String]) -> Self
 pub impl Rule for AcronymCase
 
-pub struct BooleanPrefix {
-  // private fields
-}
+type BooleanPrefix
 pub fn BooleanPrefix::new(prefixes? : Array[String], extra? : Array[String], parameters? : Bool, test_parameters? : Bool) -> Self
 pub impl Rule for BooleanPrefix
 
-pub struct Configured {
-  // private fields
-}
+type Configured
 pub fn Configured::new(&Rule, Severity) -> Self
 pub fn Configured::rule_id(Self) -> String
 pub fn Configured::severity(Self) -> Severity
 
-pub struct Diagnostic {
-  // private fields
-}
+type Diagnostic
 pub fn Diagnostic::column(Self) -> Int32
 pub fn Diagnostic::file(Self) -> String
 pub fn Diagnostic::line(Self) -> Int32
@@ -55,9 +45,7 @@ pub struct InterfaceSuffix {
 pub fn InterfaceSuffix::new() -> Self
 pub impl Rule for InterfaceSuffix
 
-pub struct NegatedBoolean {
-  // private fields
-}
+type NegatedBoolean
 pub fn NegatedBoolean::new(negations? : Array[String]) -> Self
 pub impl Rule for NegatedBoolean
 
@@ -68,26 +56,18 @@ pub(all) enum Severity {
   Off
 }
 
-pub struct SingleLetterName {
-  // private fields
-}
+type SingleLetterName
 pub fn SingleLetterName::new(allowed? : Array[String], test_parameters? : Bool) -> Self
 pub impl Rule for SingleLetterName
 
-pub struct Synonym {
-  // private fields
-}
+type Synonym
 pub fn Synonym::new(Array[SynonymGroup]) -> Self
 pub impl Rule for Synonym
 
-pub struct SynonymGroup {
-  // private fields
-}
+type SynonymGroup
 pub fn SynonymGroup::new(String, Array[String], kinds? : Array[String], first_word_only? : Bool) -> Self
 
-pub struct TypeMetadata {
-  // private fields
-}
+type TypeMetadata
 pub fn TypeMetadata::new(type_words? : Array[String]) -> Self
 pub impl Rule for TypeMetadata
 

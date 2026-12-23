@@ -1,10 +1,10 @@
 ///|
-pub struct Lexer {
-  priv chars : Array[Char]
-  priv mut pos : Int32
-  priv mut line : Int32
-  priv mut line_start : Int32
-  priv tokens : Array[Token]
+struct Lexer {
+  chars : Array[Char]
+  mut pos : Int32
+  mut line : Int32
+  mut line_start : Int32
+  tokens : Array[Token]
 }
 
 ///|

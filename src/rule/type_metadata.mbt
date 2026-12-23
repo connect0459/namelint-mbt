@@ -5,8 +5,8 @@ let builtin_type_words : Array[String] = [
 ]
 
 ///|
-pub struct TypeMetadata {
-  priv type_words : Array[String]
+struct TypeMetadata {
+  type_words : Array[String]
 }
 
 ///|

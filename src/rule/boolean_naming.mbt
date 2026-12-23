@@ -12,10 +12,10 @@ let builtin_boolean_prefixes : Array[String] = [
 ]
 
 ///|
-pub struct BooleanPrefix {
-  priv prefixes : Array[String]
-  priv parameters : Bool
-  priv test_parameters : Bool
+struct BooleanPrefix {
+  prefixes : Array[String]
+  parameters : Bool
+  test_parameters : Bool
 }
 
 ///|
@@ -62,8 +62,8 @@ let builtin_negations : Array[String] = [
 ]
 
 ///|
-pub struct NegatedBoolean {
-  priv negations : Array[String]
+struct NegatedBoolean {
+  negations : Array[String]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "connect0459/namelint/vocabulary"
 
 import {
@@ -13,18 +13,14 @@ pub suberror VocabularyError {
 }
 
 // Types and methods
-pub struct SynonymGroup {
-  // private fields
-}
+type SynonymGroup
 pub fn SynonymGroup::aliases(Self) -> Array[String]
 pub fn SynonymGroup::canonical(Self) -> String
 pub fn SynonymGroup::first_word_only(Self) -> Bool
 pub fn SynonymGroup::kinds(Self) -> Array[String]
 pub fn SynonymGroup::new(String, Array[String], kinds? : Array[String], first_word_only? : Bool) -> Self
 
-pub struct Vocabulary {
-  // private fields
-}
+type Vocabulary
 pub fn Vocabulary::abbreviations(Self) -> Array[(String, String)]
 pub fn Vocabulary::acronyms(Self) -> Array[String]
 pub fn Vocabulary::allowed_abbreviations(Self) -> Array[String]

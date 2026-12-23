@@ -4,15 +4,15 @@ pub suberror ConfigError {
 }
 
 ///|
-pub struct Config {
-  priv format : String?
-  priv exclude : Array[String]
-  priv gitignore : Bool?
-  priv global_gitignore : Bool?
-  priv tests : Array[String]
-  priv vocabulary_path : String?
-  priv vocabulary : @vocabulary.Vocabulary?
-  priv severities : @lint.Severities
+struct Config {
+  format : String?
+  exclude : Array[String]
+  gitignore : Bool?
+  global_gitignore : Bool?
+  tests : Array[String]
+  vocabulary_path : String?
+  vocabulary : @vocabulary.Vocabulary?
+  severities : @lint.Severities
 }
 
 ///|

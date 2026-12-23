@@ -7,14 +7,14 @@ pub(all) enum Severity {
 }
 
 ///|
-pub struct Diagnostic {
-  priv rule_id : String
-  priv severity : Severity
-  priv message : String
-  priv name : String
-  priv line : Int32
-  priv column : Int32
-  priv file : String
+struct Diagnostic {
+  rule_id : String
+  severity : Severity
+  message : String
+  name : String
+  line : Int32
+  column : Int32
+  file : String
 }
 
 ///|
@@ -44,9 +44,9 @@ impl Rule with fn check_all(self, declarations) {
 }
 
 ///|
-pub struct Configured {
-  priv rule : &Rule
-  priv severity : Severity
+struct Configured {
+  rule : &Rule
+  severity : Severity
 }
 
 ///|
@@ -114,9 +114,9 @@ pub fn sort_by_position(diagnostics : Array[Diagnostic]) -> Array[Diagnostic] {
 }
 
 ///|
-pub struct SingleLetterName {
-  priv allowed : Array[String]
-  priv test_parameters : Bool
+struct SingleLetterName {
+  allowed : Array[String]
+  test_parameters : Bool
 }
 
 ///|

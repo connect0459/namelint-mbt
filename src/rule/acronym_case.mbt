@@ -20,8 +20,8 @@ priv struct Occurrence {
 }
 
 ///|
-pub struct AcronymCase {
-  priv acronyms : Array[String]
+struct AcronymCase {
+  acronyms : Array[String]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "connect0459/namelint/scanning"
 
 import {
@@ -17,9 +17,7 @@ pub fn normalize_type(String) -> String
 // Errors
 
 // Types and methods
-pub struct Cursor {
-  // private fields
-}
+type Cursor
 pub fn Cursor::advance(Self, Int32) -> Unit
 pub fn Cursor::at(Self, Int32) -> Token?
 pub fn Cursor::count(Self) -> Int32
@@ -37,9 +35,7 @@ pub fn Cursor::skip_angle_brackets(Self) -> Unit
 pub fn Cursor::skip_group(Self) -> Unit
 pub fn Cursor::step(Self) -> Unit
 
-pub struct Lexer {
-  // private fields
-}
+type Lexer
 pub fn Lexer::advance(Self, Int32) -> Unit
 pub fn Lexer::current(Self) -> Char
 pub fn Lexer::emit(Self, String, Bool, Int32) -> Unit
@@ -57,9 +53,7 @@ pub fn Lexer::starts_with(Self, String) -> Bool
 pub fn Lexer::step(Self) -> Unit
 pub fn Lexer::tokens(Self) -> Array[Token]
 
-pub struct Token {
-  // private fields
-}
+type Token
 pub fn Token::column(Self) -> Int32
 pub fn Token::is_word(Self) -> Bool
 pub fn Token::line(Self) -> Int32

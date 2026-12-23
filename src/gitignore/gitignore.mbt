@@ -29,8 +29,8 @@ priv struct Pattern {
 }
 
 ///|
-pub struct Rules {
-  priv patterns : Array[Pattern]
+struct Rules {
+  patterns : Array[Pattern]
 }
 
 ///|
