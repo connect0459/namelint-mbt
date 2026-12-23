@@ -26,5 +26,5 @@ description = "A naming linter for Kotlin, Swift, and PHP, based on the principl
 source = "src"
 
 import {
-  "moonbitlang/x@0.5.9",
+  "moonbitlang/x@0.5.10",
 }
