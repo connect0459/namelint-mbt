@@ -6,15 +6,15 @@ pub(all) enum Format {
 }
 
 ///|
-pub struct Options {
-  priv paths : Array[String]
-  priv format : Format?
-  priv config_path : String?
-  priv vocabulary_path : String?
-  priv excludes : Array[String]
-  priv no_gitignore : Bool
-  priv no_global_gitignore : Bool
-  priv verbose : Bool
+struct Options {
+  paths : Array[String]
+  format : Format?
+  config_path : String?
+  vocabulary_path : String?
+  excludes : Array[String]
+  no_gitignore : Bool
+  no_global_gitignore : Bool
+  verbose : Bool
 }
 
 ///|

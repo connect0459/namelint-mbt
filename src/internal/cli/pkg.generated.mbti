@@ -58,9 +58,7 @@ pub(all) enum Format {
   Json
 }
 
-pub struct Options {
-  // private fields
-}
+type Options
 pub fn Options::config_path(Self) -> String?
 pub fn Options::excludes(Self) -> Array[String]
 pub fn Options::format(Self) -> Format?

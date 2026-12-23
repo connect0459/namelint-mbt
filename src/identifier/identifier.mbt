@@ -11,9 +11,9 @@ pub(all) enum Convention {
 }
 
 ///|
-pub struct Identifier {
-  priv raw : String
-  priv words : Array[String]
+struct Identifier {
+  raw : String
+  words : Array[String]
 }
 
 ///|

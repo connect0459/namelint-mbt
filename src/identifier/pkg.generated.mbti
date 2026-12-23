@@ -21,9 +21,7 @@ pub(all) enum Convention {
   Mixed
 }
 
-pub struct Identifier {
-  // private fields
-}
+type Identifier
 pub fn Identifier::convention(Self) -> Convention
 pub fn Identifier::lower_words(Self) -> Array[String]
 pub fn Identifier::new(String) -> Self

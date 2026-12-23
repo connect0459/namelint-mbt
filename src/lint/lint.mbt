@@ -7,9 +7,9 @@ pub(all) enum Language {
 }
 
 ///|
-pub struct Severities {
-  priv global : Array[(String, @rule.Severity)]
-  priv by_language : Array[(Language, Array[(String, @rule.Severity)])]
+struct Severities {
+  global : Array[(String, @rule.Severity)]
+  by_language : Array[(Language, Array[(String, @rule.Severity)])]
 }
 
 ///|
@@ -177,11 +177,11 @@ pub fn lint_php(
 }
 
 ///|
-pub struct Source {
-  priv path : String
-  priv language : Language
-  priv text : String
-  priv in_test : Bool
+struct Source {
+  path : String
+  language : Language
+  text : String
+  in_test : Bool
 }
 
 ///|

@@ -10,9 +10,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct Rules {
-  // private fields
-}
+type Rules
 pub fn Rules::parse(String) -> Self
 pub fn Rules::verdict(Self, String, is_dir? : Bool) -> Verdict
 pub fn Rules::verdict_in_tree(Self, String) -> Verdict

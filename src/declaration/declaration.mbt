@@ -17,14 +17,14 @@ pub(all) enum Kind {
 }
 
 ///|
-pub struct Declaration {
-  priv name : @identifier.Identifier
-  priv kind : Kind
-  priv line : Int32
-  priv column : Int32
-  priv type_annotation : String?
-  priv file : String
-  priv in_test : Bool
+struct Declaration {
+  name : @identifier.Identifier
+  kind : Kind
+  line : Int32
+  column : Int32
+  type_annotation : String?
+  file : String
+  in_test : Bool
 }
 
 ///|

@@ -1,9 +1,9 @@
 ///|
-pub struct SynonymGroup {
-  priv canonical : String
-  priv aliases : Array[String]
-  priv kinds : Array[String]
-  priv first_word_only : Bool
+struct SynonymGroup {
+  canonical : String
+  aliases : Array[String]
+  kinds : Array[String]
+  first_word_only : Bool
 }
 
 ///|
@@ -42,8 +42,8 @@ fn SynonymGroup::applies_to(
 }
 
 ///|
-pub struct Synonym {
-  priv groups : Array[SynonymGroup]
+struct Synonym {
+  groups : Array[SynonymGroup]
 }
 
 ///|

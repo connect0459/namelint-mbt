@@ -14,9 +14,7 @@ pub suberror ConfigError {
 }
 
 // Types and methods
-pub struct Config {
-  // private fields
-}
+type Config
 pub fn Config::empty() -> Self
 pub fn Config::exclude(Self) -> Array[String]
 pub fn Config::format(Self) -> String?

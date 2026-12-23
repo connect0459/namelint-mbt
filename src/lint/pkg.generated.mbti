@@ -32,14 +32,10 @@ pub(all) enum Language {
   Php
 }
 
-pub struct Severities {
-  // private fields
-}
+type Severities
 pub fn Severities::new(global? : Array[(String, @rule.Severity)], by_language? : Array[(Language, Array[(String, @rule.Severity)])]) -> Self
 
-pub struct Source {
-  // private fields
-}
+type Source
 pub fn Source::new(String, Language, String) -> Self
 pub fn Source::with_test(Self, Bool) -> Self
 

@@ -34,9 +34,9 @@ let builtin_abbreviations : Array[(String, String)] = [
 ]
 
 ///|
-pub struct Abbreviation {
-  priv dictionary : Array[(String, String)]
-  priv allowed : Array[String]
+struct Abbreviation {
+  dictionary : Array[(String, String)]
+  allowed : Array[String]
 }
 
 ///|
