@@ -8,7 +8,7 @@ Language-independent record of a declared name: its `Identifier`, `Kind`, 1-base
 | `name()` / `kind()` / `line()` / `column()` / `type_annotation()` / `file()` | Accessors |
 | `with_file(path)` | Copy attributed to a source file (scanners leave it empty) |
 | `with_test(flag)` / `in_test()` | Whether the declaration lives in test code |
-| `Kind` | `Variable`, `Function`, `Class`, `Object`, `Interface`, `Parameter` |
+| `Kind` | `Variable`, `Function`, `Class`, `Object`, `Interface`, `Parameter`, `Struct`, `Enum`, `EnumCase`, `Protocol`, `Trait`, `Constant`, `TypeAlias` |
 
 ## Examples
 

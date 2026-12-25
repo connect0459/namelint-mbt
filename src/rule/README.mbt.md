@@ -9,7 +9,8 @@ Rule abstraction and diagnostics.
 | `Severity` | `Error`, `Warn`, `Off`; `Off` rules are never run |
 | `Diagnostic` | `rule_id()`, `severity()`, `message()`, `name()`, `file()`, `line()`, `column()` |
 | `run(declarations, configured)` | Applies every enabled rule to every declaration |
-| `SingleLetterName::new(allowed?)` | Reports one-letter names except those in `allowed`; `_` is never reported |
+| `SingleLetterName::new(allowed?, test_parameters?)` | Reports one-letter names except those in `allowed`; `_` is never reported, and `test_parameters=false` skips parameters in test code |
+| `sort_by_position(diagnostics)` | Orders diagnostics by file, line and column; `run` already returns this order |
 
 ## Built-in rules
 
@@ -18,7 +19,7 @@ Rule abstraction and diagnostics.
 | `single-letter-name` | `SingleLetterName` | One-letter names (`allowed` list; `_` is never reported; `test_parameters=false` skips parameters in test code) |
 | `abbreviation` | `Abbreviation` | Dictionary abbreviations such as `msg` (`extra` entries extend the dictionary, `allowed` words are never reported) |
 | `type-metadata` | `TypeMetadata` | Variables and parameters ending in a type word such as `userList`; SCREAMING_SNAKE_CASE constants are exempt |
-| `interface-suffix` | `InterfaceSuffix` | Interfaces named `FooInterface` or `IFoo` |
+| `interface-suffix` | `InterfaceSuffix` | Interfaces named `FooInterface` or `IFoo`, and protocols named `FooProtocol` |
 | `boolean-prefix` | `BooleanPrefix` | Boolean variables and parameters without `is` / `has` / `can` ... (`extra` adds prefixes, `parameters=false` skips parameters, `test_parameters=false` skips parameters in test code) |
 | `negated-boolean` | `NegatedBoolean` | Boolean names containing `not`, `invalid`, `disable` ... |
 | `acronym-case` | `AcronymCase` | Acronyms written `XML` in some declarations and `Xml` in others (`extra` adds acronyms) |
