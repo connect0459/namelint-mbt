@@ -26,3 +26,38 @@ The project vocabulary: terms the team has agreed on. It is parsed from a JSON s
 | `boolean_prefixes` | Extra prefixes the `boolean-prefix` rule accepts |
 
 All sections are optional, words are lowercased (except `allowed_names`), unknown keys are errors, and a word may appear in only one synonym group. `Vocabulary::parse` raises `VocabularyError` with a message on invalid input.
+
+## Examples
+
+Parse a vocabulary and read its terms. Words are lowercased:
+
+```mbt check
+///|
+test {
+  let vocabulary = @vocabulary.Vocabulary::parse(
+    (
+      #|{
+      #|  "synonyms": [{ "canonical": "delete", "aliases": ["Remove", "erase"] }],
+      #|  "acronyms": ["KYC"]
+      #|}
+    ),
+  )
+  let group = vocabulary.synonyms()[0]
+  assert_eq(group.canonical(), "delete")
+  assert_eq(group.aliases(), ["remove", "erase"])
+  assert_eq(vocabulary.acronyms(), ["kyc"])
+}
+```
+
+Invalid input raises `VocabularyError`:
+
+```mbt check
+///|
+test {
+  try @vocabulary.Vocabulary::parse("{ \"acronym\": [] }") catch {
+    Invalid(message) => assert_eq(message, "Unknown key `acronym`")
+  } noraise {
+    _ => fail("expected an unknown key error")
+  }
+}
+```

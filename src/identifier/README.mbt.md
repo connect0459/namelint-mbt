@@ -18,3 +18,21 @@ Value object for source-code identifiers: splits a raw name into words and class
 - A word starts at a lower-to-upper boundary (`userName`).
 - An acronym stays whole until the next capitalized word (`HTTPServer`, `parseURL`).
 - Digit runs are independent words (`user2fa` → `user`, `2`, `fa`).
+
+## Examples
+
+Split a name into words and classify its convention:
+
+```mbt check
+///|
+test {
+  let identifier = @identifier.Identifier::new("parseHTTPResponse2")
+  assert_eq(identifier.words(), ["parse", "HTTP", "Response", "2"])
+  assert_eq(identifier.lower_words(), ["parse", "http", "response", "2"])
+  assert_true(identifier.convention() == Camel)
+  assert_true(
+    @identifier.Identifier::new("MAX_RETRY_COUNT").convention() ==
+    ScreamingSnake,
+  )
+}
+```

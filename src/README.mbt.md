@@ -59,10 +59,11 @@ moon add connect0459/namelint
 ```
 
 ```mbt nocheck
+///|
 import {
-  "connect0459/namelint/lint",        // lint_kotlin, lint_swift, lint_php, lint_sources
-  "connect0459/namelint/rule",        // Diagnostic, Severity, Rule, …
-  "connect0459/namelint/vocabulary",  // Vocabulary
+  "connect0459/namelint/lint", // lint_kotlin, lint_swift, lint_php, lint_sources
+  "connect0459/namelint/rule", // Diagnostic, Severity, Rule, …
+  "connect0459/namelint/vocabulary", // Vocabulary
 }
 ```
 
@@ -145,10 +146,9 @@ A synonym group can be limited to declaration kinds (`function`, `type`, `variab
 ///|
 test {
   let source = "class XmlParser\nclass XMLWriter\nfun removeUser(msg: String) {}"
-  let vocabulary = @vocabulary.Vocabulary::parse(
+  let json =
     #|{"synonyms": [{"canonical": "delete", "aliases": ["remove"]}]}
-    ,
-  )
+  let vocabulary = @vocabulary.Vocabulary::parse(json)
   let diagnostics = @lint.lint_kotlin(source, vocabulary~)
   let found = diagnostics.map(fn(d) {
     "\{d.line()}:\{d.column()} \{d.rule_id()}"
@@ -175,8 +175,8 @@ Severities are set with `@lint.Severities::new(global=…, by_language=…)`; to
 
 ## Examples and templates
 
-- [`examples/`](examples) holds runnable projects for Kotlin, Swift, and PHP, each with deliberately imperfect names, a `namelint.json`, a `vocabulary.json`, and the real output. The tests run them, so they cannot drift from the tool.
-- [`templates/`](templates) holds a `namelint.json` and a `vocabulary.json` that list every key with its default, to copy into a project.
+- [`examples/`](https://github.com/connect0459/namelint-mbt/tree/main/examples) holds runnable projects for Kotlin, Swift, and PHP, each with deliberately imperfect names, a `namelint.json`, a `vocabulary.json`, and the real output. The tests run them, so they cannot drift from the tool.
+- [`templates/`](https://github.com/connect0459/namelint-mbt/tree/main/templates) holds a `namelint.json` and a `vocabulary.json` that list every key with its default, to copy into a project.
 
 ## Limitations
 

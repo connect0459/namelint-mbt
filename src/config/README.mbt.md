@@ -24,3 +24,42 @@ The `namelint.json` configuration file, parsed from a JSON string. Reading the f
 | `languages` | Per-language `rules` that beat the global ones (`kotlin`, `swift`, `php`) |
 
 All keys are optional. Unknown keys, unknown rule ids and unknown languages are errors so that typos do not silently disable a rule. `Config::parse` raises `ConfigError` with a message.
+
+## Examples
+
+Parse a configuration and read the settings back. An absent key is `None` or empty:
+
+```mbt check
+///|
+test {
+  let config = @config.Config::parse(
+    (
+      #|{
+      #|  "format": "json",
+      #|  "exclude": ["generated"],
+      #|  "vocabulary": "vocabulary.json",
+      #|  "rules": { "abbreviation": "error" }
+      #|}
+    ),
+  )
+  assert_true(config.format() is Some("json"))
+  assert_eq(config.exclude(), ["generated"])
+  assert_true(config.vocabulary_path() is Some("vocabulary.json"))
+  assert_true(config.gitignore() is None)
+}
+```
+
+A typo is an error rather than a silently ignored setting:
+
+```mbt check
+///|
+test {
+  try
+    @config.Config::parse("{ \"rules\": { \"abreviation\": \"off\" } }")
+  catch {
+    Invalid(message) => assert_eq(message, "Unknown rule `abreviation`")
+  } noraise {
+    _ => fail("expected an unknown rule error")
+  }
+}
+```

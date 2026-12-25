@@ -13,7 +13,7 @@ name = "connect0459/namelint"
 
 version = "0.0.1"
 
-readme = "README.mbt.md"
+readme = "README.md"
 
 repository = "https://github.com/connect0459/namelint-mbt"
 
