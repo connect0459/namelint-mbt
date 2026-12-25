@@ -25,3 +25,32 @@ Rule abstraction and diagnostics.
 | `synonym` | `Synonym` | Alias words of a `SynonymGroup` (optionally limited to kinds and to the first word); names the canonical word |
 
 Boolean rules use explicit `Boolean` type annotations only. Functions returning Boolean are exempt from the prefix rule because verbs such as `contains` are valid method names.
+
+## Examples
+
+Run a chosen set of rules over declarations:
+
+```mbt check
+///|
+test {
+  let declarations = [
+    @declaration.Declaration::new("x", Variable, 1, 5),
+    @declaration.Declaration::new(
+      "visible",
+      Variable,
+      2,
+      5,
+      type_annotation="Boolean",
+    ),
+  ]
+  let diagnostics = @rule.run(declarations, [
+    @rule.Configured::new(@rule.SingleLetterName::new(), Error),
+    @rule.Configured::new(@rule.BooleanPrefix::new(), Warn),
+  ])
+  assert_eq(diagnostics.map(fn(d) { d.rule_id() }), [
+    "single-letter-name", "boolean-prefix",
+  ])
+  assert_eq(diagnostics.map(fn(d) { d.name() }), ["x", "visible"])
+  assert_true(diagnostics[0].severity() == Error)
+}
+```

@@ -16,3 +16,40 @@ Entry points that connect scanners, rules and the project vocabulary.
 `rules` replaces the default rule set for every language. Reading files and parsing the vocabulary JSON (see the `vocabulary` package) are the caller's job.
 
 In test code `default_rules` stops checking parameters for `boolean-prefix` and `single-letter-name` (data-provider flags such as `expected`, sort callbacks such as `a` / `b`); every other rule applies unchanged.
+
+## Examples
+
+Lint one source with the default rules:
+
+```mbt check
+///|
+test {
+  let diagnostics = @lint.lint_kotlin("val msg = \"hello\"")
+  assert_eq(diagnostics.map(fn(d) { d.rule_id() }), ["abbreviation"])
+  assert_eq(diagnostics[0].name(), "msg")
+  assert_eq(diagnostics[0].line(), 1)
+  assert_true(diagnostics[0].severity() == Warn)
+}
+```
+
+Lint several files with project severities and vocabulary:
+
+```mbt check
+///|
+test {
+  let sources = [
+    @lint.Source::new("src/Mail.kt", Kotlin, "val msg = 1"),
+    @lint.Source::new("src/User.kt", Kotlin, "fun removeUser() {}"),
+  ]
+  let diagnostics = @lint.lint_sources(
+    sources,
+    vocabulary=@vocabulary.Vocabulary::parse(
+      "{ \"synonyms\": [{ \"canonical\": \"delete\", \"aliases\": [\"remove\"] }] }",
+    ),
+    severities=@lint.Severities::new(global=[("abbreviation", Error)]),
+  )
+  assert_eq(diagnostics.map(fn(d) { d.file() }), ["src/Mail.kt", "src/User.kt"])
+  assert_eq(diagnostics.map(fn(d) { d.rule_id() }), ["abbreviation", "synonym"])
+  assert_true(diagnostics[0].severity() == Error)
+}
+```
